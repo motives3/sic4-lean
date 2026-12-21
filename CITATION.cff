@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Please cite this work and include the Git revision you used. See LICENSE.md for the scope of each license."
+type: software
+title: "Uniqueness of the complex SIC in dimension four"
+authors:
+  - given-names: Xuan
+    family-names: Li
+repository-code: "https://github.com/motives3/sic4-lean"
+abstract: >-
+  Lean proofs that any sixteen distinct equiangular complex lines in dimension
+  four have squared overlap 1/5 and form a single unitary equivalence class.
+  The repository includes an English proof and the finite certificates used
+  in the formalization.
+keywords:
+  - equiangular lines
+  - symmetric informationally complete measurements
+  - Lean
+  - formal verification
+license:
+  - MIT
+  - CC-BY-4.0

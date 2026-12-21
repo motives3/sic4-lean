@@ -1,0 +1,173 @@
+import Sic4.ReplayQueryPart
+
+/-! All ordered index pairs in the lower triangle of block 3. The
+selector symmetry check includes the corresponding upper triangle. -/
+namespace Sic4.Anchor.Replay.Queries
+
+set_option Elab.async false
+set_option maxHeartbeats 96000000
+set_option maxRecDepth 8192
+
+private theorem check77 : band 3 2 77 (by decide) := by decide +kernel
+private theorem check76 : band 3 2 76 (by decide) := by decide +kernel
+private theorem check75 : band 3 2 75 (by decide) := by decide +kernel
+private theorem check74 : band 3 2 74 (by decide) := by decide +kernel
+private theorem check73 : band 3 2 73 (by decide) := by decide +kernel
+private theorem check72 : band 3 2 72 (by decide) := by decide +kernel
+private theorem check71 : band 3 2 71 (by decide) := by decide +kernel
+private theorem check70 : band 3 2 70 (by decide) := by decide +kernel
+private theorem check69 : band 3 2 69 (by decide) := by decide +kernel
+private theorem check68 : band 3 2 68 (by decide) := by decide +kernel
+private theorem check67 : band 3 2 67 (by decide) := by decide +kernel
+private theorem check66 : band 3 2 66 (by decide) := by decide +kernel
+private theorem check65 : band 3 2 65 (by decide) := by decide +kernel
+private theorem check64 : band 3 2 64 (by decide) := by decide +kernel
+private theorem check63 : band 3 2 63 (by decide) := by decide +kernel
+private theorem check62 : band 3 2 62 (by decide) := by decide +kernel
+private theorem check61 : band 3 2 61 (by decide) := by decide +kernel
+private theorem check60 : band 3 2 60 (by decide) := by decide +kernel
+private theorem check59 : band 3 2 59 (by decide) := by decide +kernel
+private theorem check58 : band 3 2 58 (by decide) := by decide +kernel
+private theorem check57 : band 3 2 57 (by decide) := by decide +kernel
+private theorem check56 : band 3 2 56 (by decide) := by decide +kernel
+private theorem check55 : band 3 2 55 (by decide) := by decide +kernel
+private theorem check54 : band 3 2 54 (by decide) := by decide +kernel
+private theorem check53 : band 3 2 53 (by decide) := by decide +kernel
+private theorem check52 : band 3 2 52 (by decide) := by decide +kernel
+private theorem check51 : band 3 2 51 (by decide) := by decide +kernel
+private theorem check50 : band 3 2 50 (by decide) := by decide +kernel
+private theorem check49 : band 3 2 49 (by decide) := by decide +kernel
+private theorem check48 : band 3 2 48 (by decide) := by decide +kernel
+private theorem check47 : band 3 2 47 (by decide) := by decide +kernel
+private theorem check46 : band 3 2 46 (by decide) := by decide +kernel
+private theorem check45 : band 3 2 45 (by decide) := by decide +kernel
+private theorem check44 : band 3 2 44 (by decide) := by decide +kernel
+private theorem check43 : band 3 2 43 (by decide) := by decide +kernel
+private theorem check42 : band 3 2 42 (by decide) := by decide +kernel
+private theorem check41 : band 3 2 41 (by decide) := by decide +kernel
+private theorem check40 : band 3 2 40 (by decide) := by decide +kernel
+private theorem check39 : band 3 2 39 (by decide) := by decide +kernel
+private theorem check38 : band 3 2 38 (by decide) := by decide +kernel
+private theorem check37 : band 3 2 37 (by decide) := by decide +kernel
+private theorem check36 : band 3 2 36 (by decide) := by decide +kernel
+private theorem check35 : band 3 2 35 (by decide) := by decide +kernel
+private theorem check34 : band 3 2 34 (by decide) := by decide +kernel
+private theorem check33 : band 3 2 33 (by decide) := by decide +kernel
+private theorem check32 : band 3 2 32 (by decide) := by decide +kernel
+private theorem check31 : band 3 2 31 (by decide) := by decide +kernel
+private theorem check30 : band 3 2 30 (by decide) := by decide +kernel
+private theorem check29 : band 3 2 29 (by decide) := by decide +kernel
+private theorem check28 : band 3 2 28 (by decide) := by decide +kernel
+private theorem check27 : band 3 2 27 (by decide) := by decide +kernel
+private theorem check26 : band 3 2 26 (by decide) := by decide +kernel
+private theorem check25 : band 3 2 25 (by decide) := by decide +kernel
+private theorem check24 : band 3 2 24 (by decide) := by decide +kernel
+private theorem check23 : band 3 2 23 (by decide) := by decide +kernel
+private theorem check22 : band 3 2 22 (by decide) := by decide +kernel
+private theorem check21 : band 3 2 21 (by decide) := by decide +kernel
+private theorem check20 : band 3 2 20 (by decide) := by decide +kernel
+private theorem check19 : band 3 2 19 (by decide) := by decide +kernel
+private theorem check18 : band 3 2 18 (by decide) := by decide +kernel
+private theorem check17 : band 3 2 17 (by decide) := by decide +kernel
+private theorem check16 : band 3 2 16 (by decide) := by decide +kernel
+private theorem check15 : band 3 2 15 (by decide) := by decide +kernel
+private theorem check14 : band 3 2 14 (by decide) := by decide +kernel
+private theorem check13 : band 3 2 13 (by decide) := by decide +kernel
+private theorem check12 : band 3 2 12 (by decide) := by decide +kernel
+private theorem check11 : band 3 2 11 (by decide) := by decide +kernel
+private theorem check10 : band 3 2 10 (by decide) := by decide +kernel
+private theorem check9 : band 3 2 9 (by decide) := by decide +kernel
+private theorem check8 : band 3 2 8 (by decide) := by decide +kernel
+private theorem check7 : band 3 2 7 (by decide) := by decide +kernel
+private theorem check6 : band 3 2 6 (by decide) := by decide +kernel
+private theorem check5 : band 3 2 5 (by decide) := by decide +kernel
+private theorem check4 : band 3 2 4 (by decide) := by decide +kernel
+private theorem check3 : band 3 2 3 (by decide) := by decide +kernel
+private theorem check2 : band 3 2 2 (by decide) := by decide +kernel
+private theorem check1 : band 3 2 1 (by decide) := by decide +kernel
+private theorem check0 : band 3 2 0 (by decide) := by decide +kernel
+
+theorem block3 (i : Fin (Data.size 3)) : rowOK 3 i := by
+  refine all_bands i 2 78 (by decide) (by decide +kernel) ?_
+  intro j
+  fin_cases j
+  · exact check0
+  · exact check1
+  · exact check2
+  · exact check3
+  · exact check4
+  · exact check5
+  · exact check6
+  · exact check7
+  · exact check8
+  · exact check9
+  · exact check10
+  · exact check11
+  · exact check12
+  · exact check13
+  · exact check14
+  · exact check15
+  · exact check16
+  · exact check17
+  · exact check18
+  · exact check19
+  · exact check20
+  · exact check21
+  · exact check22
+  · exact check23
+  · exact check24
+  · exact check25
+  · exact check26
+  · exact check27
+  · exact check28
+  · exact check29
+  · exact check30
+  · exact check31
+  · exact check32
+  · exact check33
+  · exact check34
+  · exact check35
+  · exact check36
+  · exact check37
+  · exact check38
+  · exact check39
+  · exact check40
+  · exact check41
+  · exact check42
+  · exact check43
+  · exact check44
+  · exact check45
+  · exact check46
+  · exact check47
+  · exact check48
+  · exact check49
+  · exact check50
+  · exact check51
+  · exact check52
+  · exact check53
+  · exact check54
+  · exact check55
+  · exact check56
+  · exact check57
+  · exact check58
+  · exact check59
+  · exact check60
+  · exact check61
+  · exact check62
+  · exact check63
+  · exact check64
+  · exact check65
+  · exact check66
+  · exact check67
+  · exact check68
+  · exact check69
+  · exact check70
+  · exact check71
+  · exact check72
+  · exact check73
+  · exact check74
+  · exact check75
+  · exact check76
+  · exact check77
+
+end Sic4.Anchor.Replay.Queries

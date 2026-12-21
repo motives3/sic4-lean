@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.pdf -text
+*.zlib -text -diff
+*.npz -text -diff
+*.bin -text -diff

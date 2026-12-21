@@ -1,0 +1,12 @@
+.lake/
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+*.log
+*.aux
+*.out
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

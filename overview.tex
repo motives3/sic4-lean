@@ -1,0 +1,185 @@
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,xcolor,geometry,fancyhdr,microtype}
+\geometry{left=27mm,right=27mm,top=22mm,bottom=23mm,headheight=15pt}
+\usepackage[hidelinks,pdfauthor={Xuan Li},pdftitle={Uniqueness of the complex SIC in dimension four}]{hyperref}
+\definecolor{blueink}{HTML}{143E55}
+\definecolor{jade}{HTML}{10675B}
+\definecolor{slate}{HTML}{446071}
+\newcommand{\sectionline}[1]{\par\addvspace{8pt}{\large\sffamily\bfseries\color{blueink}#1}\par\nobreak}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{jade}#1}\par\nobreak}
+\newcommand{\where}[1]{{\small\ttfamily\color{slate}#1}}
+\newcommand{\tr}{\operatorname{tr}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{slate}Xuan Li \quad / \quad Uniqueness in dimension four}
+\fancyhead[R]{\small\sffamily\color{slate}\href{https://github.com/motives3/sic4-lean}{github.com/motives3/sic4-lean}}
+\fancyfoot[L]{\small\sffamily\color{slate}\href{https://creativecommons.org/licenses/by/4.0/}{\textcopyright\ 2026 Xuan Li \quad / \quad CC BY 4.0}}
+\fancyfoot[R]{\small\sffamily\color{slate}\thepage\quad/\quad3}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\begin{document}
+\kicker{01 \quad UNIQUENESS}
+{\LARGE\bfseries\sffamily\color{blueink}Uniqueness of the complex SIC in dimension four\par}
+{\large\sffamily Xuan Li\par}\vspace{5pt}
+Sixteen distinct equiangular lines in $\mathbb C^4$ form a symmetric informationally
+complete configuration (SIC). Their common squared overlap is $1/5$.
+Every such configuration is unitarily equivalent to the same set of lines.
+In particular, Weyl--Heisenberg covariance follows from the angles alone.
+
+\sectionline{A comparison on ordered triples}
+For unit representatives let $G$ be the Gram matrix and $Z=\sqrt5\,G$.
+Fix three distinct labels $a,b,c$. A directed graph represents a sum of products.
+Each arc $ij$ contributes $Z_{ij}$. Sum over the labels at the auxiliary vertices,
+where the indegree equals the outdegree. At the three fixed vertices record
+outdegree minus indegree. This triple is the charge $h$.
+
+For each of twelve charges, put the graphs in the rows of $F_h$ and the
+3,360 ordered triples in its columns. Write $C_h=\Re(F_h F_h^\dagger)$.
+We compare these twelve real Gram matrices with those of the reference SIC.
+
+\sectionline{Why the differences vanish}
+The frame identities and vanishing five-by-five minors express all twelve
+differences in terms of a common vector of 539 real parameters. On the kernel
+of each reference matrix the corresponding difference is positive semidefinite.
+The proof uses 637 diagonal measurements of these restrictions.
+
+After a change of parameters, let $x$ denote the parameter vector and $y=Ax$
+the rounded measurements. Positivity bounds the total negative part of $y$
+by $\|x\|_2/550$. The absolute value $|\sum_i y_i|$ is at most $\|x\|_2/900$.
+An approximate left inverse $B$ of $A$ gives
+\[
+  \tfrac78\|x\|_2\le\|By\|_2\le165\|y\|_1
+  \le165\left(\tfrac1{900}+\tfrac2{550}\right)\|x\|_2.
+\]
+The last coefficient is less than $7/8$. Thus $x=0$. Applied first to the
+kernel of the parameter change, this estimate proves its invertibility.
+
+\sectionline{Recovering individual triangles}
+Each input column in the three relevant tables now lies in the span of 70
+reference columns. Multiplication by $Z_{ab}, Z_{bc}, Z_{ca}$ in succession
+returns the charge to zero. Full column rank on the common rows restricts
+the expansion to reference triples with the same triangle product.
+This transfers an identity for edge weights to the input. Some edge has
+nonzero weight, which forces four lines whose six overlaps can all be made
+positive. This quartet determines the configuration.
+
+\sectionline{The Lean theorem}
+\href{https://github.com/motives3/sic4-lean/blob/main/lean/FullClassification.lean\#L32}{\where{Sic4.Working.sixteen\_lines}}
+gives the angle, a unitary, a permutation and the phases. The Lean proof
+includes the graph reduction, rational elimination and measurement bounds.
+\newpage
+\kicker{02 \quad RECOGNITION}
+{\LARGE\bfseries\sffamily\color{blueink}Symmetry and the reference configuration\par}
+Let $v_1,\ldots,v_{16}$ be unit representatives of distinct equiangular lines in
+$\mathbb C^4$. Their common squared overlap is necessarily $1/5$. Write
+$P_i=v_iv_i^*$ and let $G$ be the group of permutations of the lines induced by
+unitary matrices. The projectors form a basis of $M_4(\mathbb C)$ and
+$\sum_i P_i=4I$. These identities follow from the angles.
+
+\sectionline{How much symmetry is enough?}
+A single nonidentity element of $G$ determines the entire configuration up to
+unitary equivalence and relabelling. The reference coordinates in
+\where{lean/Sic4/Example.lean} appear in
+\href{https://arxiv.org/abs/1103.2030}{I.~Bengtsson, \emph{From SICs and MUBs to Eddington}},
+Eqs.~(32)--(33). The sixteen lines are the orbit of
+one line under $X^aY^b$ for $0\le a,b<4$, with $X,Y$ unitary and
+\[
+  X^4=Y^4=I,\qquad YX=\mathrm i XY.
+\]
+For an arbitrary input, the following conditions are equivalent.
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item The configuration is equivalent to the reference array.
+\item It has such a Weyl--Heisenberg orbit description.
+\item The group $G$ is nontrivial, or equivalently $|G|=48$.
+\item Some antiunitary transformation preserves the set of lines.
+\item Four distinct labels admit a mark $a$ among them for which every
+$\tr(P_aP_iP_j)$ within the quartet is real.
+\end{itemize}
+
+\sectionline{Two routes to a quartet}
+The conjugation action on the projector basis shows that a unitary $U$ preserving
+the lines fixes exactly $|\tr U|^2$ of them. The prime-order analysis reduces
+a nontrivial group to the presence of an element of order two or three.
+
+An involution pairs the sixteen labels. A comparison of the two eigenspace
+Gram matrices on four of these pairs forces a zero overlap in one component.
+For order three, the five moving orbits have normalized phases whose monic
+polynomial is
+\[
+ x^5-\sqrt5\,x^4+2x^3-2x^2+\sqrt5\,x-1.
+\]
+The root $1$ selects a triplet that joins the fixed line. Both arguments yield
+a quartet with positive off-diagonal overlaps after rephasing. The remaining
+twelve lines can then be matched by comparing permutations of four phases.
+
+\sectionline{From the angles to symmetry}
+Let $g=(\sqrt5-1)/2$ and $t_{abc}=\Re(Z_{ab}Z_{bc}Z_{ca})$. The weights
+$w_{ab}=7\sqrt5-12-\sum_{k\ne a,b}t_{abk}^3$ have positive total and satisfy
+\[
+ t(t-g)(t^2-g)(w_{ab}-t w_{bc})=0,\qquad t=t_{abc}.
+\]
+The proof in \where{lean/Sic4/LinkKernel.lean} uses this identity to
+recover a positive quartet. Conjugation by the unitary equivalence
+transports the reference action to the input.
+\newpage
+\kicker{03 \quad RECONSTRUCTION}
+{\LARGE\bfseries\sffamily\color{blueink}What the linear equations remember\par}
+For a symmetric array $h$ with zero diagonal, consider the equilibrium equations
+\[
+  \left[P_i,\sum_j h_{ij}P_j\right]=0\qquad (1\le i\le16).
+\]
+Here $[A,B]=AB-BA$. These equations define a linear space of edge weights.
+Their coefficients depend on the configuration.
+
+\sectionline{Recovery from the full space}
+Knowing this space with its labels determines the Gram matrix up to diagonal
+gauge and an overall transposition. The formal theorem also works with
+rank-one dyads $P_i=y_i x_i$ over a field, without conjugation between $x_i$
+and $y_i$. It covers characteristic three. In fact inclusion of the equilibrium
+space of one array in that of another already gives this conclusion.
+
+To see where the orientation enters, set $f_{ijk}=\tr(P_iP_jP_k)$ and
+$b_{ijk}=f_{ijk}-f_{ikj}$. The alternating array $b$ satisfies
+\[
+  \sum_j b_{ijk}=0,\qquad \sum_j h_{ij} b_{ijk}=0
+\]
+for every equilibrium array $h$. The full system determines the line spanned
+by $b$. The key local fact is that the two tangent spaces at $P_i$ and $P_j$
+intersect in the line spanned by $[P_i,P_j]$. At a fixed mark $i$, the graph
+joining $j$ and $k$ when $b_{ijk}\ne0$ has diameter at most two. This fixes
+the relative scales. A quadratic contraction fixes the common scale up to sign.
+For distinct indices the sums of opposite orientations follow from
+\[
+  \sum_l b_{ijl} b_{ilk}
+  =\frac45\left(f_{ijk}+f_{ikj}-\frac{2}{25}\right).
+\]
+A sign change reverses every orientation at once. See
+\where{lean/Sic4/EquilibriumRecovery.lean} and \where{lean/Sic4/EquilibriumSymmetry.lean}.
+
+\sectionline{A scalar test at a marked line}
+For a complex SIC put $J(a)=\sum_{i,j}\Re((5\sqrt5\,f_{aij})^3)$, summing over
+the 210 ordered pairs with $a,i,j$ distinct. The uniqueness theorem gives
+$J(a)=-648+294\sqrt5$ at every mark. Independently of the certificate Lean verifies
+\[
+ \sqrt5\left(\frac{16(\sqrt{393}-15)}7-66\right)
+ \le J(a)\le30\sqrt5 .
+\]
+The stronger upper estimate in \where{lean/Sic4/UpperEndpoint.lean} retains a
+matrix comparison as a hypothesis.
+
+\sectionline{Recovery from squared triples}
+For a complex SIC the table $(f_{aij}^2)_{ij}$ at any one mark determines
+the labelled lines up to a unitary. Lean reduces the comparison to five
+labels with a common triangle sign. The geometric argument and the integer
+check completing the proof are in \where{proofs/square-rigidity.md}.
+\sectionline{Acknowledgments}
+I used OpenAI Codex to explore and develop proofs, generate certificates,
+write and debug Lean and verification code, and draft and revise the text.
+I take responsibility for the work.
+\end{document}
