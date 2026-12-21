@@ -28,17 +28,16 @@ The angle determines the magnitudes of the inner products. To recover their phas
 
 ## Verification
 
-The final Lean theorem is `Sic4.Working.sixteen_lines`. With Git, elan, curl and tar available, run the following from the repository root in a POSIX shell. Allow several hours for a first build.
+The final Lean theorem is `Sic4.Working.sixteen_lines`. With Git, elan, curl, tar and Python 3.9 or later available, run the following from the repository root in a POSIX shell. Allow several hours for a first build.
 
 ```sh
 cd lean
 export LEAN_NUM_THREADS=1
 lake exe cache get
-lake build Sic4
-lake env lean -DautoImplicit=false -DwarningAsError=true Audit.lean
+lake env python3 -B verify_lean.py --jobs 4
 ```
 
-The [verification guide](lean/README.md) includes PowerShell instructions. The [audit](lean/Audit.lean) checks the statement and allows only `propext`, `Classical.choice` and `Quot.sound`. The [audit record](lean/VERIFIED.txt) lists the named checks and reports the total number of declarations inspected.
+The [driver](lean/verify_lean.py) calls Lean directly to avoid generating C for very large integer literals. The [verification guide](lean/README.md) includes PowerShell instructions and the standard Lake commands. The [audit](lean/Audit.lean) checks the statement and allows only `propext`, `Classical.choice` and `Quot.sound`. The [audit record](lean/VERIFIED.txt) lists the named checks and reports the total number of declarations inspected.
 
 From the repository root, `python -B verify.py` checks the file manifest, local documentation links, module list and theorem index. The [optional arithmetic programs](checks/README.md) cover a second separation argument and related results. The Lean classification can be built without them.
 

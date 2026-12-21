@@ -4,28 +4,38 @@ For the classification start with [FullClassification.lean](FullClassification.l
 
 The toolchain is [Lean 4.24.0](lean-toolchain). All nine dependencies are pinned in [lake-manifest.json](lake-manifest.json), including mathlib at `f897ebcf72cd16f89ab4577d0c826cd14afaafc7`.
 
-From the repository root, with Git, elan, curl and tar on the path, run
+## Checking the proofs without generating C
+
+Start in a fresh checkout with Git, elan, curl, tar and Python 3.9 or later. Run the following in a POSIX shell from the repository root.
 
 ```sh
 cd lean
 export LEAN_NUM_THREADS=1
 lake exe cache get
-lake build Sic4
-lake env lean -DautoImplicit=false -DwarningAsError=true Audit.lean
+lake env python3 -B verify_lean.py --jobs 4
 ```
 
-For PowerShell, run these commands from the repository root.
+In PowerShell use
 
 ```powershell
 Set-Location lean
 $env:LEAN_NUM_THREADS="1"
 lake exe cache get
-./Verify.ps1
+lake env python -B verify_lean.py --jobs 4
 ```
 
-The script runs the build and audit and checks that [Sic4.lean](Sic4.lean) explicitly imports every local module exactly once. The full build checks over a million graph records and can take many hours. The cache step needs network access on a fresh machine. The repository excludes compiled files and dependency checkouts.
+The cache supplies external dependencies. If the default endpoint is unavailable, the pinned mathlib version also supports `USE_FRO_CACHE=1 lake exe cache get` in a POSIX shell. In PowerShell set `$env:USE_FRO_CACHE="1"` before retrying the cache command.
 
-If the default mathlib cache is unavailable, the pinned version supports a second endpoint. Retry the cache step with `USE_FRO_CACHE=1 lake exe cache get` in a POSIX shell, or set `$env:USE_FRO_CACHE="1"` in PowerShell before running `lake exe cache get`. Use a fresh checkout for a clean build. Only the external packages should have compiled files before `lake build Sic4`.
+The [driver](verify_lean.py) checks the import graph and compiles 2,829 modules followed by [Sic4.lean](Sic4.lean). It invokes Lean with `-j1 -DautoImplicit=false -DwarningAsError=true`, the source root and `-o` for each output. It then runs the original [Audit.lean](Audit.lean) against those outputs. Each run starts with a new output directory under `.lake/`. Set `--jobs 1` on a machine with limited memory. With `--plan` the script checks only the import graph.
+
+The proof needs the Lean modules. Generating C as well can take hours because of the large integer literals in the elimination tables. To use the standard Lake build, replace the driver command with
+
+```sh
+lake build Sic4
+lake env lean -DautoImplicit=false -DwarningAsError=true Audit.lean
+```
+
+[Verify.ps1](Verify.ps1) runs this Lake build and audit in PowerShell. A full check of the graph records and diagonal measurements takes several hours even without generating C.
 
 ## Proof of uniqueness
 
