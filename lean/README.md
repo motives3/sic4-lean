@@ -4,6 +4,8 @@ For the classification start with [FullClassification.lean](FullClassification.l
 
 The toolchain is [Lean 4.24.0](lean-toolchain). All nine dependencies are pinned in [lake-manifest.json](lake-manifest.json), including mathlib at `f897ebcf72cd16f89ab4577d0c826cd14afaafc7`.
 
+The [clean Linux build and audit](REPRODUCTION.md) covered all 2,830 modules and 70,849 local declarations. The report gives the build method, the axiom check and a digest of the proof sources.
+
 ## Checking the proofs without generating C
 
 Start in a fresh checkout with Git, elan, curl, tar and Python 3.9 or later. Run the following in a POSIX shell from the repository root.
@@ -39,7 +41,7 @@ lake env lean -DautoImplicit=false -DwarningAsError=true Audit.lean
 
 ## Proof of uniqueness
 
-The main result is [Working.sixteen_lines](FullClassification.lean). It gives the squared angle and a unitary equivalence for arbitrary distinct equiangular lines. The theorem `Working.unrestricted` proves the [original target](Targets.lean). The four finite conditions in [Pending](Sic4/ReplayFrontier.lean) are discharged by `Anchor.Replay.completed`.
+The main result is [Working.sixteen_lines](FullClassification.lean). It determines the common squared overlap of sixteen distinct equiangular lines in dimension four and proves unitary equivalence to the reference configuration. The theorem `Working.unrestricted` proves the [original target](Targets.lean). The four finite conditions in [Pending](Sic4/ReplayFrontier.lean) are discharged by `Anchor.Replay.completed`.
 
 * [Graph replay](Sic4/ReplayGraphAll.lean) proves all 1,090,840 node tests. [Induction on node numbers](Sic4/ReplayGraph.lean) interprets the sparse rows.
 * [Determinants](Sic4/ReplayMinorRanges.lean) and [requests](Sic4/ReplayQueryRanges.lean) supply the remaining intervals of the [signed root identities](Sic4/ReplayFastRoots.lean). Together with the initial intervals, these checks cover 8,194 slots and 11,792 requests.
@@ -55,7 +57,7 @@ Several modules check large blocks of integers. On a machine with limited RAM se
 
 ## Target statements
 
-[Targets.lean](Targets.lean) is a separate file for the statements at the two ends of the argument. Its definitions of `Unrestricted` and `DyadicSlope` serve as explicit targets. The first takes sixteen arbitrary distinct equiangular lines with variable squared angle. The second asks for a triangle of weight at least three or a quadrangle of weight at least four under the original local matrix assumptions. The checked implications explain exactly what follows from a proof of each input. For instance, `phases_from_slope` requires `DyadicSlope` as an explicit hypothesis. Check these implications separately after building the library.
+[Targets.lean](Targets.lean) is a separate file for the statements at the two ends of the argument. Its definitions of `Unrestricted` and `DyadicSlope` serve as explicit targets. The first takes sixteen arbitrary distinct equiangular lines with an unspecified common squared overlap. The second asks for a triangle of weight at least three or a quadrangle of weight at least four under the original local matrix assumptions. The checked implications explain exactly what follows from a proof of each input. For instance, `phases_from_slope` requires `DyadicSlope` as an explicit hypothesis. Check these implications separately after building the library.
 
 ```sh
 lake env lean -DautoImplicit=false -DwarningAsError=true Targets.lean
@@ -103,7 +105,7 @@ The final implication `of_six` in [Targets.lean](Targets.lean) takes `FourIndepe
 
 ## Global finiteness
 
-The [theorem](Sic4/GlobalFiniteness.lean) gives finiteness of the normalized complex chart and algebraicity of its entries. The last statement starts with sixteen unit representatives of distinct equiangular lines, with variable squared angle. It gives a finite set of labelled unitary representatives.
+The [theorem](Sic4/GlobalFiniteness.lean) gives finiteness of the normalized complex chart and algebraicity of its entries. The last statement starts with sixteen unit representatives of distinct equiangular lines, with an unspecified common squared overlap. It gives a finite set of labelled unitary representatives.
 
 The [proof](../proofs/finiteness-status.md) uses a valuation ring to construct a [strict leading witness](Sic4/PoleWitness.lean). [PoleRankFour](Sic4/PoleRankFour.lean) and [PoleQuadrangle](Sic4/PoleQuadrangle.lean) give rank four and both critical cycles. [PoleStability](Sic4/PoleStability.lean) controls deletion of proportional rows and columns. [DyadDecomposition](Sic4/DyadDecomposition.lean) supplies the factor bound for the selected parts. [DyadMixed](Sic4/DyadMixed.lean) forces a mixed part and [MixedExclusion](Sic4/MixedExclusion.lean) rules it out. The proof uses no external arithmetic files.
 
