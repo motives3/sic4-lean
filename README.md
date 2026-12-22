@@ -2,9 +2,9 @@
 
 **Xuan Li**
 
-How many ways can sixteen distinct complex lines in $\mathbb C^4$ meet at a common angle? Up to a unitary transformation there is exactly one. Such a set of lines is called a symmetric informationally complete configuration (SIC).
+This repository gives a complete classification of SIC-POVMs in dimension 4 (symmetric informationally complete positive operator-valued measures), equivalently maximal complex equiangular tight frames (ETFs). The main theorem, `Sic4.Working.sixteen_lines`, establishes uniqueness of SIC-POVMs in dimension four: every set of sixteen pairwise distinct equiangular complex lines in $\mathbb C^4$ is unitarily equivalent to the standard SIC, and the common squared absolute value of the inner products between distinct unit representatives is $1/5$. No Weyl–Heisenberg covariance, group symmetry, full spark property or additional number-field condition is assumed. Weyl–Heisenberg covariance follows from the classification. The computer-assisted proof, including its finite certificates, is formalized in Lean 4 with mathlib.
 
-[Three-page overview](overview.pdf) · [Proof](proofs/unrestricted.md) · [Lean theorem](lean/FullClassification.lean#L32) · [Build and audit](lean/README.md)
+[Three-page overview](overview.pdf) · [Written proof](proofs/unrestricted.md) · [Main Lean theorem](lean/FullClassification.lean#L32) · [Build guide](lean/README.md) · [Axiom audit](lean/Audit.lean) · [Linux reproduction record](lean/REPRODUCTION.md)
 
 ## The theorem
 
@@ -16,7 +16,7 @@ $$
 
 for a single unitary matrix $U$, a permutation $\sigma$ and complex scalars $|z_i|=1$.
 
-The reference coordinates appear in [Bengtsson, *From SICs and MUBs to Eddington*, equations (32)–(33)](https://arxiv.org/abs/1103.2030). The theorem assumes no symmetry of the input. Each operator $W$ of the [reference Weyl–Heisenberg action](lean/Sic4/ExampleWeyl.lean#L166) acts on the given lines by $U^\dagger WU$. These operators act transitively.
+The reference coordinates appear in [Bengtsson, *From SICs and MUBs to Eddington*, equations (32)–(33)](https://arxiv.org/abs/1103.2030). The theorem assumes no symmetry of the input. Each operator $W$ of the [reference Weyl–Heisenberg action](lean/Sic4/ExampleWeyl.lean#L166) acts on the given lines by $U^\dagger WU$. These operators act transitively. Thus every four-dimensional SIC is Weyl–Heisenberg covariant as a consequence of the classification, not as a hypothesis. This distinguishes the unrestricted result from the analysis of Heisenberg–Weyl covariant SIC-POVMs in [Zhu, Teo and Englert (2010)](https://arxiv.org/abs/1008.1138). The scope is dimension four; this does not establish the all-dimensional SIC existence statement of the Zauner conjecture.
 
 ## How the proof works
 
@@ -28,7 +28,7 @@ The angle determines the magnitudes of the inner products. To recover their phas
 
 ## Verification
 
-The final Lean theorem is `Sic4.Working.sixteen_lines`. With Git, elan, curl, tar and Python 3.9 or later available, run the following from the repository root in a POSIX shell. The [clean Linux build](lean/REPRODUCTION.md) took about 27 hours on four cores, including interruptions.
+The final Lean theorem is `Sic4.Working.sixteen_lines`. The four finite certificate conditions are proved within Lean rather than assumed in the main theorem. The project’s [clean Linux verification record](lean/REPRODUCTION.md) reports successful compilation of all 2,830 modules and an axiom audit of 70,849 local declarations, taking about 27 hours on four cores including interruptions. This is the project’s own build and audit record, not an independent third-party verification. With Git, elan, curl, tar and Python 3.9 or later available, run the following from the repository root in a POSIX shell.
 
 ```sh
 cd lean
