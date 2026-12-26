@@ -1,15 +1,19 @@
 cff-version: 1.2.0
-message: "Please cite this work and include the Git revision you used. See LICENSE.md for the scope of each license."
+message: "Cite the preprint for the result and the versioned Zenodo software record for the Lean proofs and certificate data."
 type: software
 title: "Uniqueness of the complex SIC in dimension four"
 authors:
   - given-names: Xuan
     family-names: Li
+version: "1.0.0"
+date-released: "2026-12-22"
+doi: "10.5281/zenodo.25517547"
+commit: "d010686723a53e25a35d82cd03a507c96deeda66"
 repository-code: "https://github.com/motives3/sic4-lean"
 abstract: >-
   Lean proofs that any sixteen distinct equiangular complex lines in dimension
   four have squared overlap 1/5 and form a single unitary equivalence class.
-  The repository includes an English proof and the finite certificates used
+  The archive includes English proofs and the finite certificates used
   in the formalization.
 keywords:
   - equiangular lines
@@ -19,3 +23,14 @@ keywords:
 license:
   - MIT
   - CC-BY-4.0
+preferred-citation:
+  type: article
+  status: preprint
+  title: "Uniqueness of the complex SIC in dimension four"
+  authors:
+    - given-names: Xuan
+      family-names: Li
+  year: 2026
+  pages: 21
+  url: "https://github.com/motives3/sic4-lean/blob/main/paper/sic4.pdf"
+  license: CC-BY-4.0

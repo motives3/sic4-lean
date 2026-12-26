@@ -1,0 +1,1732 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=30mm,top=27mm,bottom=29mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,booktabs,enumitem,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{1C466C}
+\definecolor{slate}{HTML}{465E70}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+ pdftitle={Uniqueness of the complex SIC in dimension four},pdfauthor={Xuan Li},
+ pdfsubject={Equiangular complex lines and Weyl-Heisenberg covariance}}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{slate}\textsc{Xuan Li}}
+\fancyhead[R]{\small\color{slate}Uniqueness of the complex SIC in dimension four}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{certificate}[theorem]{Certificate}
+\numberwithin{equation}{section}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Rea}{Re}
+\DeclareMathOperator{\ima}{Im}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Fp}{\mathbb F_{181}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\T}{\mathsf T}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\refc}{^{\circ}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\src}[2]{\href{https://github.com/motives3/sic4-lean/blob/v1.0.0/lean/#1.lean}{\texttt{#2}}}
+\newcommand{\modu}[1]{\src{Sic4/#1}{#1}}
+\newcommand{\archivefile}[2]{\href{https://github.com/motives3/sic4-lean/blob/v1.0.0/#1}{#2}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\title{\bfseries\LARGE Uniqueness of the complex SIC in dimension four}
+\author{Xuan Li}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-1.6em}
+\begin{abstract}
+We prove that any two sets of sixteen distinct equiangular lines in
+$\C^4$ are unitarily equivalent. In particular, every such set is a
+Weyl--Heisenberg orbit. If four lines admit unit representatives
+with all six inner products positive, the overlaps of the other
+twelve with these representatives encode one parity class of
+permutations of the roots of a quartic. A unitary interchanging two
+of the four lines exchanges the two completions. To find such a quartet, we
+compare Gram matrices of functions on ordered triples of lines with
+those of a fixed example. A finite certificate forces equality of the
+matrices. Multiplication by the three overlaps around a triangle then
+recovers a local constraint from these averages. The classification
+and the finite checks have been formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+A set of $d^2$ equiangular lines in $\C^d$ gives a symmetric
+informationally complete measurement, or SIC, by dividing the orthogonal
+projector onto each line by $d$ \cite{renes}. We use SIC also for the
+set of lines. In dimension four one can construct a SIC starting with a
+single line and applying sixteen prescribed unitary transformations.
+Can one recover such an action from the angles alone?
+
+\begin{theorem}\label{thm:main}
+Let $v_0,\ldots,v_{15}$ be unit vectors on distinct lines in $\C^4$.
+Suppose that $|\ip{v_i}{v_j}|^2=c$ for all $i\ne j$. Then $c=1/5$.
+For the vectors $v_i\refc$ in \eqref{eq:array}, there are a unitary
+matrix $U$, a permutation $\sigma$ of the sixteen labels and scalars
+$z_i$ of modulus one such that
+\[
+             Uv_i=z_i v_{\sigma(i)}\refc\qquad (0\le i<16).
+\]
+\end{theorem}
+
+\begin{corollary}\label{cor:wh}
+Every four-dimensional SIC is a Weyl--Heisenberg orbit. More precisely,
+there are unitaries $X,Y$ with $X^4=Y^4=I$ and $YX=\ii XY$ such that
+the lines are the translates of one of them by $X^aY^b$,
+$0\le a,b<4$.
+\end{corollary}
+
+In the projective unitary group the images of $X$ and $Y$ commute.
+They generate a copy of $(\mathbb Z/4\mathbb Z)^2$, since the orbit
+has sixteen elements. This proves the four-dimensional case of the
+conjecture recorded by Benoist \cite{benoist} that every SIC in
+$\C^d$ is an orbit of an abelian subgroup of $\mathrm{PU}(d)$ of order
+$d^2$. Iverson and Mixon \cite[Problem~25(a)]{iverson} ask whether
+a complex SIC can lack Weyl--Heisenberg symmetry.
+Corollary~\ref{cor:wh} rules this out in dimension four.
+
+\subsection*{What was known in dimension four}
+
+For a fixed Weyl--Heisenberg representation, one can classify its SIC
+orbits by solving the equiangularity equations for a generating line,
+called a fiducial. Appleby et al.\
+\cite[\S6]{appleby} solved these equations in dimension four. The
+256 fiducial lines split into sixteen orbits under the fixed action.
+Clifford unitaries act transitively on these sixteen SICs.
+This classification applies to a given SIC once one knows that a
+unitary change of coordinates puts it in orbit form.
+
+Cobucci et al.\ \cite[p.~060201-4]{cobucci} state uniqueness up to
+unitary and antiunitary transformations. They cite Zhu, Teo and Englert
+\cite[\S III]{zhu}, who study the symmetries and regroupings of the
+known solutions under the assumption that earlier numerical searches
+for fiducials were exhaustive. Complex conjugation preserves
+our reference set (Lemma~\ref{lem:action}), so allowing antiunitaries
+does not enlarge its equivalence class. The question is whether any
+SIC lies outside that class.
+
+The restricted defect calculations of Bruzda, Goyeneche and
+\.Zyczkowski \cite[Proposition~3]{bruzda} address local isolation
+of the known configurations. A second isolated orbit would evade
+such a test. Samuel and Gedik \cite[\S\S4.1 and 5]{samuel} searched
+over Gram matrices without imposing symmetry. Their four-dimensional
+samples all matched the known solution. Theorem~\ref{thm:main}
+establishes this for every configuration. In dimension three the
+classification gives a continuous family \cite[Corollary~4.7]{szollosi}.
+
+\subsection*{Finding a small configuration}
+
+Our proof begins with a feature of the known example that can be
+recognized without choosing coordinates. Four lines in a four-dimensional
+SIC form a \emph{positive quartet} if they admit unit representatives
+with all six inner products positive. These representatives form a
+basis. For any one of the other lines the
+four overlaps with this basis, suitably normalized, must be the roots
+of a single quartic. Equiangularity forbids two of the twelve orderings
+from differing by a transposition. Since $|S_4|=24$, the twelve
+orderings must form one parity class. Interchanging two anchors
+aligns the classes, giving uniqueness up to unitary equivalence.
+
+How can one force a quartet? The phase of a product of inner products
+around a triangle is independent of the phases of the three vectors.
+With the labels fixed, the full array of these phases determines a
+SIC up to a unitary transformation \cite[Theorem~3]{aff}. See also
+the complete-graph case of Chien and Waldron \cite[Theorem~2.2]{chien}.
+Here no matching of labels is available. Instead, we look for one edge
+on which the fourteen incident triangle phases have a special form.
+
+The first two moments of their real parts are the same on every edge.
+In the reference configuration the third moment distinguishes the
+edges within the four quartets from those between them. We use it
+to assign a weight to every edge. Sections~\ref{sec:frames}--\ref{sec:edges}
+give a linear system whose nonzero solutions reveal a quartet.
+
+To show that the weights solve this system for an arbitrary SIC, we
+compare two Gram matrices of functions on ordered triples with their
+reference counterparts. We multiply selected functions successively
+by the normalized overlaps on the three sides of a triangle. Their
+product is the triangle phase. Only reference triples with that
+phase can contribute to the resulting expansion
+(Proposition~\ref{prop:transfer}). This gives the edge equations
+one triangle at a time, even though the expansion may change with
+the triangle.
+
+Sections~\ref{sec:transfer} and~\ref{sec:end} carry out this recovery.
+To prove the Gram identities we use ten further matrices. All twelve
+depend on the same graph sums, and their positivity constraints
+together force the reference values (Sections~\ref{sec:graphs}
+and~\ref{sec:sep}). Section~\ref{sec:lean} gives the formal statements.
+Appendix~\ref{sec:check} gives the finite tests. Appendix~\ref{sec:records}
+describes the graph data and works out a determinant example.
+
+\section{Frame identities and the reference configuration}\label{sec:frames}
+
+We take the inner product conjugate linear in the first variable.
+Write $G_{ij}=\ip{v_i}{v_j}$, $q=\sqrt5$ and $Z=qG$. A superscript
+$\circ$ will indicate the reference configuration. We write $J$ for
+an all-ones matrix of the indicated size and $A^\dagger$ for conjugate
+transpose.
+
+\begin{lemma}\label{lem:moments}
+Under the hypotheses of Theorem~\ref{thm:main}, $c=1/5$, $G^2=4G$,
+and for any four labels, with repetitions allowed,
+\begin{equation}\label{eq:tensor}
+ \sum_l G_{il}G_{lj}G_{kl}G_{lm}
+  =\frac45\big(G_{ij}G_{km}+G_{im}G_{kj}\big).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $P_i=v_iv_i^\dagger$, the trace Gram matrix $(\tr P_iP_j)_{ij}$
+equals $(1-c)I+cJ$. Distinctness gives $0\le c<1$, so these projectors
+form a real basis of the Hermitian matrices. Since both $\sum_iP_i$
+and $(1+15c)I$ have the same pairing with every $P_j$, they coincide.
+Taking traces gives $1+15c=4$, and $\sum_iP_i=4I$ gives $G^2=4G$.
+
+On the symmetric square of $\C^4$, the frame operator
+$\sum_i P_i\otimes P_i$ has trace 16 and squared Hilbert--Schmidt norm
+$16+240/25=128/5$. This equals $16^2/10$, so its ten eigenvalues are
+all $8/5$. On the full tensor square the operator is therefore $8/5$
+times the orthogonal projection onto the symmetric square.
+Taking its matrix elements gives \eqref{eq:tensor}.
+\end{proof}
+
+Set $t=\sqrt{2+q}$. The following representatives use coordinates
+of Belovs \cite{belovs} as displayed by Bengtsson
+\cite[eqs.~(32)--(33)]{bengtsson}. For each of the four columns of
+the matrix below take the four indicated sign changes and divide by
+$\sqrt{5+q}$.
+\begin{equation}\label{eq:array}
+ \frac{1}{\sqrt{5+q}}\,\diag(1,a,b,ab)
+ \begin{pmatrix}
+ t&\ii&\ii&\ii\\
+ 1&t&\ii&1\\
+ 1&1&t&-\ii\\
+ 1&-\ii&-1&t
+ \end{pmatrix},
+ \qquad a,b\in\{1,-1\}.
+\end{equation}
+Number the lines by columns, with sign pairs $++,+-,-+,--$ in that
+order within each column, starting at label 0. Call the four lines
+from one column a \emph{block}.
+
+\begin{lemma}\label{lem:action}
+The reference lines form a SIC. Each block is a positive quartet.
+There is a transitive Weyl--Heisenberg action on the sixteen lines,
+and a symmetry fixing label $0$ that permutes the other fifteen labels
+in five cycles of length three. Complex conjugation preserves the set
+of lines.
+\end{lemma}
+\begin{proof}
+For $z=(z_0,z_1,z_2,z_3)$ let
+\[
+ Rz=(z_0,z_3,z_1,z_2),\qquad
+ Bz=(\ii z_1,z_0,z_3,-\ii z_2).
+\]
+Both maps permute the lines and preserve the block partition. In fact
+$R$ fixes $0$ and has cycles
+$(1\,2\,3)$, $(4\,10\,12)$, $(5\,8\,15)$,
+$(6\,9\,13)$, $(7\,11\,14)$ on the remaining labels.
+Set $X=e^{\pi\ii/4}B$ and $Y=RXR^{-1}$. Direct substitution gives
+$X^4=Y^4=I$ and $YX=\ii XY$. The label of $X^aY^bv_0\refc$,
+with row $a$ and column $b$ starting at zero, is
+\[
+ \begin{pmatrix}0&10&2&8\\4&15&6&13\\1&11&3&9\\5&14&7&12\end{pmatrix}.
+\]
+It suffices to check overlaps with label $0$, and by $R$ only those
+with $1,4,5,6,7$. The first is $(t^2-1)/(5+q)=1/q$.
+For the second block the unnormalized overlaps have the form
+$a t+b+\ii(t-ab)$, of squared modulus $2(t^2+1)=(5+q)^2/5$.
+All six overlaps in the first block equal $1/q$. Transitivity on
+blocks proves positivity for the other three after rephasing.
+Finally, conjugation fixes the first block pointwise. In the other
+blocks it changes the signs of both $a,b$, of $b$ alone, and of $a$
+alone, respectively, up to a common factor $-1$ on each vector.
+\end{proof}
+
+\section{Completing a positive quartet up to unitary equivalence}\label{sec:quartet}
+
+\begin{proposition}\label{prop:quartet}
+Every SIC in $\C^4$ with a positive quartet is unitarily equivalent
+to \eqref{eq:array}.
+\end{proposition}
+
+Choose positive representatives $b_1,\ldots,b_4$ for the quartet.
+Put $\delta=5-q$, $\rho=(3-q)/4$, $s=\sqrt{2+2q}$ and let
+$(Mv)_j=q\ip{b_j}{v}$. The diagonal entries of $MM^\dagger$ are
+5 and the other entries are $q$. Thus
+$MM^\dagger=\delta I+qJ$ is invertible, with inverse
+$(I-\rho J)/\delta$. Writing $S(u)=\sum_j u_j$ gives
+\begin{equation}\label{eq:reconstruct}
+ \delta\ip{v}{w}=\ip{Mv}{Mw}-\rho\,\overline{S(Mv)}S(Mw).
+\end{equation}
+
+\begin{lemma}\label{lem:roots}
+For each of the twelve exterior lines, choose its unit representative
+$v$ so that $S(Mv)$ is positive real. Then the entries of $u=Mv$
+are the four roots, in some order, of
+\begin{equation}\label{eq:quartic}
+       T^4-sT^3+(1+q)T^2-sT+1.
+\end{equation}
+For two different positions with entries $U,V$, put $x=\Rea(U\bar V)$.
+Then
+\begin{equation}\label{eq:P}
+ P(x)=0,\qquad P(X)=X(X-g)(X^2-g),\qquad g=(q-1)/2.
+\end{equation}
+In particular the roots are distinct.
+\end{lemma}
+\begin{proof}
+Every entry has modulus one. By \eqref{eq:reconstruct},
+$|S(u)|^2=(4-\delta)/\rho=s^2$, which justifies the phase choice.
+The second moment supplies another constraint. For
+$F(v)=\sum_j\ip{b_j}{v}^2$, the tensor-square identity gives
+\[
+  \sum_l |F(v_l)|^2=\frac85\sum_{j,k}\ip{b_j}{b_k}^2
+             =4(8/5)^2.
+\]
+Each of the four $b_j$ contributes $(8/5)^2$ to the left side.
+Consequently $F(v)$ vanishes on the twelve exterior lines, so
+$\sum_j u_j^2=0$. The elementary symmetric functions of the entries
+satisfy $e_1=s$ and $e_2=s^2/2=1+q$. Since
+$e_{4-j}=e_4\overline{e_j}$, we have $e_4=1$ and $e_3=s$.
+
+Let $a,p$ be the sum and product of $U,V$, and $b,d$ those of the
+other two entries. Write $L=2+2x$, so $a^2=pL$. Comparing coefficients
+in \eqref{eq:quartic} gives
+\[
+ a+b=pb+da=s,\qquad ab+p+d=1+q,\qquad pd=1.
+\]
+It follows that $(p-1)(pb-a)=0$. If $p=1$, then $d=1$,
+$ab=q-1$ and $a^2+b^2=4$. Thus $L(4-L)=(q-1)^2$, or $x^2=g$.
+If $a=pb$, then $L=ab$ and
+$s^2=L(p+d+2)=L(3+q-L)$, or $x(x-g)=0$.
+This proves \eqref{eq:P}. As $P(1)\ne0$, no two entries coincide.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:quartet}]
+Two exterior lines give different orderings of the roots, since $M$ is
+invertible. Suppose two orderings differ by a transposition of $U,V$.
+Their ordinary inner product is $4-|U-V|^2$. By
+\eqref{eq:reconstruct}, the corresponding unit vectors have inner
+product $1-|U-V|^2/\delta$. Its modulus is $1/q$. This requires
+$|U-V|^2=4$ or $6-2q$, hence $\Rea(U\bar V)=-1$ or $q-2$.
+Neither value is a root of $P$, since $0<q-2<g<\sqrt g<1$.
+
+Fix an ordering of the roots. The twelve permutations that occur
+form a subset $A$ of $S_4$. For each transposition $\eta$,
+$A\eta$ is disjoint from $A$, hence is its complement. Membership
+therefore changes at each transposition. Since transpositions generate
+$S_4$, $A$ is precisely one parity class.
+
+Both classes occur for the same four anchor lines. Indeed, interchanging
+$b_1,b_2$ while fixing $b_3,b_4$ preserves their Gram matrix. As they
+form a basis, this defines a unitary. It swaps the first two coordinates
+of $Mv$ and preserves the normalization $S(Mv)=s$. Hence it sends the
+twelve exterior lines to a disjoint set of twelve. These are the only
+two completions, since each ordering specifies a single line.
+See also the regrouping of fiducials in \cite[\S III.D]{zhu}.
+
+Apply this description also to the first block of the reference SIC.
+If necessary, interchange two reference anchors to align the parity
+classes. The four anchor images are the vectors
+with $q$ in one coordinate and 1 elsewhere, and the twelve other
+images now agree as sets. Match equal images. Formula
+\eqref{eq:reconstruct} identifies all pairwise inner products.
+Equivalently, composing $M$ with the inverse reference map gives
+the required unitary on $\C^4$. Undoing the phase choices proves the
+claim.
+\end{proof}
+
+\section{Recognizing a quartet from its edges}\label{sec:edges}
+
+For distinct $a,b,c$ define
+\[
+ \tau_{abc}=Z_{ab}Z_{bc}Z_{ca},\qquad x_{abc}=\Rea\tau_{abc}.
+\]
+The product has modulus one and is invariant under rephasing. The real
+part is symmetric in all three indices. We call the list of fourteen
+values $(x_{abk})_{k\ne a,b}$ on an edge $ab$ \emph{restricted} if its
+entries belong to
+\[
+        \mathcal A=\{1,0,g,u,-u\},\qquad u=\sqrt g.
+\]
+
+\begin{lemma}\label{lem:lists}
+The lists satisfy
+\begin{equation}\label{eq:lists}
+ \sum_{k\ne a,b}x_{abk}=2q,\qquad
+ \sum_{k\ne a,b}x_{abk}^2=6,\qquad
+ \sum_{k\ne a,b,c} x_{abk}x_{ack}=1 .
+\end{equation}
+A restricted list has multiplicities $2,4,4,2,2$ in the displayed
+order of $\mathcal A$.
+\end{lemma}
+\begin{proof}
+Extend the formulas for $\tau$ and $x$ to repeated labels temporarily.
+By $G^2=4G$, $\sum_k\tau_{abk}=4q$. By \eqref{eq:tensor},
+$\sum_k\tau_{abk}^2=8$. Here $\tau_{aba}=\tau_{abb}=q$.
+Removing the endpoint terms and using
+$2x_{abk}^2=1+\Rea(\tau_{abk}^2)$ off the edge gives the first two
+claims. For distinct $a,b,c$, the same tensor identity gives
+\[
+ \sum_k\tau_{abk}\tau_{ack}=8,\qquad
+ \sum_k\tau_{abk}\overline{\tau_{ack}}=4+4q\tau_{abc}.
+\]
+Half the real part of their sum is $6+2q x_{abc}$. The three omitted
+terms contribute $5+2q x_{abc}$.
+
+The numbers $1,g,u,gu$ form a rational basis of $\Q(u)$, since $g$
+has norm $-1$ in $\Q(q)$ and hence is not a square there. Comparing
+coefficients in the first sum, with $2q=2+4g$, gives two ones, four
+copies of $g$, and equal numbers of $u$ and $-u$. The second sum,
+with $g^2=1-g$, then gives four entries with absolute value $u$.
+\end{proof}
+
+\begin{proposition}\label{prop:edges}
+A four-dimensional SIC contains a positive quartet if and only if
+there exist real edge weights $y_{ab}=y_{ba}$, not all zero, with
+\begin{equation}\label{eq:edge}
+ P(x_{abc})\big(y_{ab}-x_{abc}y_{bc}\big)=0
+                   \quad\text{for all distinct }a,b,c .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Given a quartet, set its six weights equal to 1 and all others to
+zero. An interior triangle has $x=1$. For a triangle meeting the
+quartet in exactly two lines the real part is
+$\Rea(U\bar V)$ from Lemma~\ref{lem:roots}, so $P(x)=0$.
+All other triangles have zero weights throughout.
+
+Conversely choose $ab$ with $y_{ab}\ne0$. At an exterior label $k$
+with $P(x_{abk})\ne0$, the three cyclic equations give
+\[
+        y_{ab}=x_{abk}y_{bk}=x_{abk}^2 y_{ka}=x_{abk}^3y_{ab}.
+\]
+Hence $x_{abk}=1$ and the three weights agree. In particular every
+nonzero edge has a restricted list. Choose $c$ with $x_{abc}=1$ by
+Lemma~\ref{lem:lists}. All three edges of this triangle now have
+restricted lists.
+
+Keep only the thirteen positions outside $a,b,c$. Each list has a
+single remaining one and four zeros. At a fixed position $k$ put
+$z=\tau_{abk}$, $w=\tau_{bck}$, $v=\tau_{cak}$. Cancellation gives
+$zwv=\tau_{abc}=1$. If two of the real parts equal $g$, the third is
+1 or $2g^2-1$. The latter lies outside $\mathcal A$. Two zeros likewise
+force the third real part to be 1, since $-1\notin\mathcal A$.
+
+Suppose two ones never occur in the same position. By
+\eqref{eq:lists}, any two of the shortened lists have inner product 1.
+In the basis $1,g,u,gu$ its constant coefficient counts just the pairs
+$(1,1)$ and $(g,g)$. Each pair of lists must therefore meet at $(g,g)$,
+where the third list has its unique one. Thus every one has two
+neighbours equal to $g$, and two zeros cannot coincide. The three
+sets of positions carrying a zero or a one would be disjoint, requiring
+$3\cdot5>13$ positions. This contradiction gives two simultaneous
+ones. The product relation gives the third. All four triangle products
+on these four labels are now 1. Making the three overlaps at $a$
+positive makes the other three positive as well.
+\end{proof}
+
+\subsection*{Why the third moment?}
+Which statistic of a list can distinguish edges inside a reference
+block from edges joining two blocks? Its sum and sum of squares are
+the same on every edge by Lemma~\ref{lem:lists}. The cubic sum
+distinguishes the two cases. We use the shifted weight
+\begin{equation}\label{eq:weights}
+       w_{ab}=7q-12-\sum_{k\ne a,b}x_{abk}^3.
+\end{equation}
+For the reference array,
+\begin{equation}\label{eq:referenceweights}
+ w_{ab}\refc=
+ \begin{cases}
+ 3(q-2)&\text{if $a,b$ lie in one block},\\
+ 0&\text{otherwise}.
+ \end{cases}
+\end{equation}
+Indeed a within-block list is restricted by Lemma~\ref{lem:roots},
+so its cubic sum is $2+4g^3=4q-6$. For a cross-block pair, transitivity
+and $R$ reduce the computation to $a=0$, $b=4,5,6,7$. Substitution
+from \eqref{eq:array} gives $7q-12$ in each case. This finite identity
+is also checked in \modu{LinkWalsh} in the basis $1,q,t,qt$ over
+$\Q$. Thus $w\refc$ is $3(q-2)$ times the sum of the four
+quartet solutions of Proposition~\ref{prop:edges}. Since
+\eqref{eq:edge} is homogeneous, $w\refc$ solves it as well.
+
+We next show that \eqref{eq:weights} solves the same equations on the
+unknown configuration and that its total weight is positive.
+
+\section{From averages to individual triangles}\label{sec:transfer}
+
+Let $\Omega$ be the set of $16\cdot15\cdot14=3360$ ordered triples of
+distinct labels. A diagram is a directed multigraph with three ordered
+marked vertices and at most two auxiliary vertices. At
+$p=(a,b,c)\in\Omega$ fix the marked labels to be $a,b,c$. For each
+arc $i\to j$ multiply by $Z_{\ell(i),\ell(j)}$, then sum the product
+over all assignments $\ell$ of the auxiliary labels. The auxiliary labels vary independently and may equal
+any of the marked labels. Each arc whose endpoints receive the same
+label $i$ contributes $Z_{ii}=q$.
+
+\paragraph{A running example.}
+Take one auxiliary vertex $k$, leave $c$ isolated, and put three
+parallel arcs on each side of the directed cycle
+$a\to b\to k\to a$. The value of this diagram is
+\begin{equation}\label{eq:phi}
+          \Phi_{ab}=\sum_k (Z_{ab}Z_{bk}Z_{ka})^3 .
+\end{equation}
+For $k=a$ or $b$ the product inside the cube is $q$.
+The other fourteen terms encode the cubic moment in
+\eqref{eq:weights}. We will use this row first to recover the edge
+weight and then to illustrate the graph reduction.
+
+The \emph{charge} of a vertex is its outdegree minus its indegree.
+We require each auxiliary vertex to have charge zero. Diagrams with the same triple $h$ of marked
+charges form a \emph{charge block}. Rephasing the input multiplies all
+diagram values of a fixed charge at $p$ by the same unit scalar.
+For each block we put the diagram values in a column $f_h(p)$ and set
+\begin{equation}\label{eq:grams}
+ F_h=\big(f_h(p)\big)_{p\in\Omega},\qquad C_h=\Rea(F_hF_h^\dagger).
+\end{equation}
+The real part is taken entrywise. This is a version of the
+connection matrix construction for labelled graphs
+\cite{fls}. Here the labels at the marks must be distinct, and
+reversing the arcs of one diagram implements complex conjugation. Each $C_h$ is independent of the
+choice of unit representatives, even if the choice varies with $p$.
+It is positive semidefinite over $\R$, since
+$u^\T C_h u=\sum_p|u^\T f_h(p)|^2$ for real $u$.
+
+\subsection{The two lists used for recovery}
+
+The diagrams have at most eleven arcs, no loops and at most one
+direction on each unordered pair of vertices. For a single auxiliary
+vertex the common in- and outdegree ranges from three to five. With
+two auxiliary vertices the common degree of each is three or four,
+and one to three arcs go from the first to the second. All remaining
+arcs meet the marked vertices. We use the blocks in
+Table~\ref{tab:sizes}. In this section we need only the neutral block
+$h=(0,0,0)$ and the block $h=(1,0,-1)$, with 242 and 222 rows.
+We keep the order of the auxiliary vertices and distinguish a diagram
+from its reverse. The arrays \texttt{neutral} and \texttt{charged} in
+\modu{AnchorData} specify the lists in the coordinates below. For
+the argument it suffices to exhibit lists with the stated properties.
+
+\begin{lemma}[Gram identity]\label{lem:gram}
+For every SIC in dimension four,
+$C_h=C_h\refc$ for all twelve blocks of Table~\ref{tab:sizes}.
+\end{lemma}
+
+We prove Lemma~\ref{lem:gram} in Sections~\ref{sec:graphs}
+and~\ref{sec:sep}. For now we derive its consequences. To compare the
+values of different charges at $p=(a,b,c)$, fix the phases using the
+first mark. Put $\gamma_a=1$, $\gamma_i=Z_{ai}$ for $i\ne a$, and
+replace each $Z_{ij}$ by
+\[
+  Z^{(a)}_{ij}=\gamma_i Z_{ij}\overline{\gamma_j}.
+\]
+Thus $Z^{(a)}_{ab}=Z^{(a)}_{ca}=1$, while
+$Z^{(a)}_{bc}=\tau_{abc}$. The resulting matrix is invariant under
+rephasing the original vectors. Write $f_0,f_2$ for the neutral and
+charged lists evaluated in these coordinates, and put
+$f_1(a,b,c)=f_2(a,c,b)$. The corresponding charge for $f_1$ is
+$(1,-1,0)$. Its Gram identity follows by permuting the columns.
+
+For the reference columns take the seventy triples $p_r$
+\[
+ (0,b,c),\qquad b\in\{1,4,5,6,7\},\qquad c\notin\{0,b\},
+\]
+in lexicographic order. Let $V_j$ have columns $f_j\refc(p_r)$ for
+$j=0,1,2$. By Lemma~\ref{lem:action} a Weyl translation moves the
+first mark to $0$. A power of $R$ then moves the second to one of
+the five indicated positions while fixing $0$. Since the first-mark
+convention removes the phases of the line representatives, every
+reference column appears in $V_j$. The same holds for the conjugates
+of the columns, by the last assertion of Lemma~\ref{lem:action}.
+
+\begin{lemma}\label{lem:expand}
+Assume the Gram identity. For every $p\in\Omega$ and $0\le j\le2$
+there is $u_j\in\C^{70}$ with $f_j(p)=V_j u_j$.
+\end{lemma}
+\begin{proof}
+Let $d^\T$ be a complex row annihilating $V_j$. For any complex
+matrix $F$ with columns $f(p)$,
+\[
+ \sum_p\big(|d^\T f(p)|^2+|d^\T\overline{f(p)}|^2\big)
+       =2d^\T\Rea(FF^\dagger)\bar d .
+\]
+The left side vanishes for the reference, because both sets of columns
+are covered. Gram equality makes it vanish on the input. Each term is
+nonnegative, so $d^\T f_j(p)=0$ for every $p$. This proves the
+assertion by linear duality.
+\end{proof}
+
+\subsection{Multiplication around a triangle}
+
+Use $f_3=f_0$ and $V_3=V_0$. Multiplying diagram values successively
+by the arcs $a\to b$, $b\to c$, $c\to a$ changes the charge in the
+order
+\[
+  (0,0,0)\longrightarrow(1,-1,0)\longrightarrow
+        (1,0,-1)\longrightarrow(0,0,0).
+\]
+Each step needs only some of the rows. Opposite arcs between distinct
+marks cancel. We make no such cancellation at an auxiliary vertex.
+
+\begin{certificate}[Three row selections]\label{cert:joins}
+For $j=0,1,2$ there are selections $L_j$ of seventy rows at step $j$
+and $R_j$ of seventy rows at step $j+1$ such that $L_j V_j$ is
+invertible and
+\begin{equation}\label{eq:joins}
+ R_j f_{j+1}(p)=s_j(p)L_j f_j(p),\qquad
+       (s_0,s_1,s_2)=(1,\tau_{abc},1).
+\end{equation}
+\end{certificate}
+
+\begin{proof}[Verification]
+In the first-mark convention each row records its auxiliary arcs and the
+signed multiplicity of the arc $b\to c$. The two other boundary arcs
+contribute 1. Thus the first and last selections match identical
+rows, and the middle selection increments the signed multiplicity by
+one. The three pairs of index lists are \texttt{join0},
+\texttt{join1} and \texttt{join2} in \modu{AnchorData}.
+They can be checked separately. No diagram has to survive all three
+multiplications.
+
+For the rank test, entries of $Z\refc$ belong to
+$\mathbb Z[q,t,\ii,1/4]$, as follows from $q/(5+q)=(q-1)/4$.
+We reduce modulo 181 by sending
+$(q,t,\ii)$ to $(27,36,19)$ in $\Fp$.
+The images satisfy the three defining quadratic
+relations. These relations give the full power basis since $2+q$ has
+norm $-1$ in $\Q(q)$ and the field $\Q(q,t)$ is real.
+For each of the three source matrices, the stored left inverse $B$
+satisfies $BA=I$ for the reduction $A$ of the original matrix.
+If a common factor $d=4^m$ clears the denominators, the reduced
+matrix becomes $dA$ and its left inverse becomes $d^{-1}B$.
+Since $4$ is a unit modulo 181, each source matrix has nonzero
+determinant over $\C$. The reduction and lifting argument are given in
+\modu{AnchorReduce} and \modu{AnchorRank}, with the three instances
+in \modu{AnchorRecovery}.
+\end{proof}
+
+\begin{proposition}\label{prop:transfer}
+For each $p$ there is an expansion $f_0(p)=V_0u$ supported on
+reference triples $p_r$ with $\tau\refc(p_r)=\tau(p)$.
+\end{proposition}
+\begin{proof}
+Take the expansions of Lemma~\ref{lem:expand} and put $u_3=u_0$.
+On the reference, \eqref{eq:joins} reads
+$R_j V_{j+1}=L_j V_j\diag_r(s_j\refc(p_r))$.
+Inserting the expansions on the input and cancelling $L_jV_j$ gives
+\[
+        \diag_r(s_j\refc(p_r))u_{j+1}=s_j(p)u_j .
+\]
+The outer two identities give $u_0=u_1$ and $u_2=u_0$. The middle
+one gives $(\tau\refc(p_r)-\tau(p))(u_0)_r=0$ for every $r$.
+\end{proof}
+
+\section{The edge equations for an arbitrary input}\label{sec:end}
+
+Return to the diagram in \eqref{eq:phi}. It is neutral, as is the
+empty diagram whose value is 1. Reversing the cycle gives the
+row $\Phi_{ba}=\overline{\Phi_{ab}}$. In the order of the neutral list,
+starting at zero, we have
+\[
+\begin{array}{c|ccccc}
+ \text{row}&3&20&59&39&40\\ \hline
+ \text{value}&1&\Phi_{ab}&\Phi_{ba}&\Phi_{bc}&\Phi_{cb}
+\end{array}
+\]
+as recorded in \modu{AnchorPositions} and \modu{AnchorData}.
+In particular the edge weight lies in the real span of three rows,
+\begin{equation}\label{eq:row}
+       w_{ab}=8q-12-\tfrac18(\Phi_{ab}+\Phi_{ba}).
+\end{equation}
+Indeed, the two endpoints in $\Phi_{ab}$ contribute $2q^3$.
+For the remaining labels use
+$\Rea(\tau_{abk}^3)=4x_{abk}^3-3x_{abk}$ and \eqref{eq:lists}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} given Lemma~\ref{lem:gram}]
+The angle was determined in Lemma~\ref{lem:moments}. Fix one triple
+$p=(a,b,c)$ and apply \eqref{eq:row} and its $bc$ analogue to
+Proposition~\ref{prop:transfer}. Both weights are combinations of
+reference weights with the same coefficients, supported where the
+real part of the triangle product equals $x_{abc}$. Consequently
+\[
+ P(x_{abc})(w_{ab}-x_{abc}w_{bc})
+ =\sum_r u_r P(x_r\refc)
+      \big(w_{a_rb_r}\refc-x_r\refc w_{b_rc_r}\refc\big)=0 ,
+\]
+where $p_r=(a_r,b_r,c_r)$ and $x_r\refc=\Rea\tau\refc(p_r)$.
+The last equality uses \eqref{eq:referenceweights}. The expansion is
+allowed to depend on $p$.
+
+Pairing the weight row with the constant row in the neutral Gram
+identity gives
+\[
+   14\sum_a\sum_{b\ne a}w_{ab}
+   =14\sum_a\sum_{b\ne a}w_{ab}\refc
+   =14\cdot16\cdot9(q-2)>0 .
+\]
+The factor 14 counts choices of the third label. We have obtained a
+nonzero solution of \eqref{eq:edge}. Proposition~\ref{prop:edges}
+supplies a positive quartet, and Proposition~\ref{prop:quartet}
+identifies the whole configuration.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:wh}]
+Conjugate the two operators of Lemma~\ref{lem:action} by the unitary
+of Theorem~\ref{thm:main}, using $U^\dagger XU$ and $U^\dagger YU$
+on the input lines.
+\end{proof}
+
+\section{A common space of graph sums}\label{sec:graphs}
+
+We now prove the Gram identity. Write $\Delta_h=C_h-C_h\refc$.
+The two matrices used in Section~\ref{sec:transfer} belong to a larger
+family. Adding ten more blocks increases the number of positivity
+constraints while many of the same graph sums occur in different
+blocks. The first two lists in Table~\ref{tab:sizes} are exactly those
+of Certificate~\ref{cert:joins}. We keep the graph coordinates common
+to all twelve lists.
+
+\begin{table}[htbp]
+\centering
+\caption{The twelve diagram lists in certificate order. Here $n$ counts
+rows, $r$ is the real rank of the reference Gram matrix, $k=n-r$
+counts the diagonal measurements, and $m$ bounds the coefficient norm
+in \eqref{eq:coeff}. Read down the left half first.}
+\label{tab:sizes}
+\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}crrrr@{\qquad}crrrr@{}}
+\toprule
+$h$ & $n$ & $r$ & $k$ & $m$ & $h$ & $n$ & $r$ & $k$ & $m$\\
+\cmidrule(r){1-5}\cmidrule(l){6-10}
+$(0,0,0)$  &242&70&172&341&$(3,0,-3)$&99&70&29&32\\
+$(1,0,-1)$ &222&70&152&116&$(3,1,-4)$&79&70&9&22\\
+$(1,1,-2)$ &176&70&106&31 &$(3,2,-5)$&58&57&1&7\\
+$(2,0,-2)$ &156&70&86&109 &$(4,0,-4)$&68&58&10&18\\
+$(2,1,-3)$ &121&70&51&23  &$(4,1,-5)$&51&48&3&8\\
+$(2,2,-4)$ &84&70&14&7    &$(5,0,-5)$&44&40&4&8\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Forgetting the marks}
+
+To compute a Gram entry, glue the two diagrams along the three marked
+vertices, reversing all arcs of the second diagram. Keep their auxiliary
+vertices separate. The result is balanced at every vertex because the
+marked charges agree. The phases at the first mark cancel in the
+product, so we may use the original entries of $Z$. Cancel pairs of
+opposite arcs between marked vertices while their labels are still
+known to be distinct. For the remaining product use the indicator
+\begin{equation}\label{eq:ie}
+    1-[a=b]-[a=c]-[b=c]+2[a=b=c].
+\end{equation}
+This writes the sum as a combination of five unrestricted sums on at
+most seven vertices.
+
+For any directed multigraph $E$ with $d$ arcs put
+\[
+  H_E(G)=\sum_\ell\prod_{i\to j\text{ in } E}G_{\ell(i),\ell(j)},
+ \qquad
+  D_E=5^{\lfloor d/2\rfloor}\Rea\big(H_E(G)-H_E(G\refc)\big).
+\]
+Here $\ell$ ranges over every map of its vertices to the sixteen labels,
+and arcs are counted with multiplicity. For a graph of length $d$
+after the initial cancellations, a term in \eqref{eq:ie} contributes
+its signed coefficient times $q^{d\bmod 2}D_E$ before deleting loops.
+If deleting loops leaves $e$ edges, the scale of $D_E$ must be
+adjusted by $5^{\lfloor d/2\rfloor-\lfloor e/2\rfloor}$. This accounts
+for the diagonal entries of $Z$ created by identifications.
+
+Relabelling vertices or reversing every arc preserves $D_E$. The
+following reductions on $H_E$ induce linear identities for $D_E$
+after rescaling.
+\begin{enumerate}
+\item A loop contributes 1, and an isolated vertex contributes 16.
+\item After removing loops, a vertex with one incoming and one outgoing
+arc contracts to a single arc with factor 4 by $G^2=4G$.
+At a vertex with two of each,
+\eqref{eq:tensor} gives the two pairings of incoming with outgoing arcs,
+each with factor $4/5$. Both contributions count even if they agree.
+\item If $m$ pairs of opposite arcs join $i,j$, remove the pairs to
+obtain $E'$. The unrestricted sum is
+\[
+ H_E=5^{-m}H_{E'}+(1-5^{-m})H_{E'/(i=j)}.
+\]
+Indeed their product is $5^{-m}$ for unequal labels and 1 for equal
+labels. The second term is essential when an auxiliary label coincides
+with a marked one.
+\end{enumerate}
+A nonempty balanced graph to which none of these reductions applies
+has at least three vertices, each of outdegree at least three.
+In particular $D_E=0$ for balanced graphs with fewer than nine arcs.
+
+\paragraph{The cubic row paired with the constant row.}
+Let $E$ be the directed triangle in \eqref{eq:phi}, with each arc
+repeated three times and the isolated vertex $c$ omitted. Write
+$\Delta_0$ for the neutral block. The five terms of \eqref{eq:ie},
+in order, give
+\begin{equation}\label{eq:example}
+ (\Delta_0)_{20,3}
+   =q\big(16D_E-0-D_E-D_E+2\cdot0\big)=14qD_E .
+\end{equation}
+Indeed, $c$ initially has sixteen choices. Identifying it with $a$
+or $b$ leaves one copy of $E$. In the terms with $a=b$ the product
+is $(Z_{aa}Z_{ak}Z_{ka})^3$, which depends only on whether $k=a$.
+Its contribution cancels upon subtracting the reference value.
+Finally $q^9=q\,5^4$, which explains the factor outside the brackets.
+Equivalently, for $a\ne b$ the unused mark $c$ has fourteen choices.
+
+\subsection{Relations from rank four}
+
+Take two lists of five vertices $(i_s)$ and $(j_s)$, and a fixed
+multiset of arcs $E$. Define $E_\pi$ by adjoining the five arcs
+$i_s\to j_{\pi(s)}$. For each labelling the corresponding five by
+five minor of $G$ vanishes. Multiply by the product for $E$, sum over
+all labellings, and subtract the reference identity. All terms have
+the same initial length, so
+\begin{equation}\label{eq:minors}
+     \sum_{\pi\in S_5}\operatorname{sgn}(\pi)D_{E_\pi}=0 .
+\end{equation}
+These equations remain valid with coincident labels.
+
+\begin{certificate}[Simultaneous reduction]\label{cert:common}
+For the diagram lists of Table~\ref{tab:sizes} there are fixed linear
+maps $M_h\colon\R^{539}\to\R^{n_h\times n_h}$ such that for every
+input there exists a \emph{single} $w\in\R^{539}$ satisfying
+\begin{equation}\label{eq:common}
+                     \Delta_h=M_h(w)\qquad\text{for all }h.
+\end{equation}
+Each entry of $M_h$ is a rational linear form times $1$ or $q$.
+\end{certificate}
+
+\begin{proof}[Verification]
+We describe the finite identities checked in \modu{ReplaySpan}.
+The lists are encoded in \modu{AnchorBlocks}, with the first two
+imported from \modu{AnchorData}. Let $z$ be the column of graph
+differences indexed by the retained graphs. Each node in the graph
+table supplies a row acting on $z$. A leaf gives zero or a dictionary
+coordinate multiplied by $16^e$ for $e$ extra isolated vertices. At an internal node the checker verifies the graph
+operation, including any permutation or reversal, and the corresponding
+row equality. Induction over the 1,090,840 nodes therefore interprets
+all the recorded rows. The five terms of \eqref{eq:ie} and the degree
+factors give the rows for the Gram entries. Each entry of the twelve blocks is read from a common table of
+11,792 queries, with the factor $1$ or $q$ determined by the parity
+of the length.
+
+For each selected minor the checker matches the 120 terms of
+\eqref{eq:minors} before summing with their signs. Of 8,194 initial
+slots, 6,645 contain selected minors and the others give zero rows.
+For each of 9,743 further rows $L_j$ the certificate gives integers
+$m_j>0$ and $a_{ji}$ such that
+\[
+             m_j L_j+\sum_{i<j}a_{ji}L_i=0.
+\]
+Thus every $L_j$ vanishes on $z$. For each requested row $R$ the
+certificate gives an integer $d>0$ and a row $b$ with $dR-bP_0$
+in the rational span of the vanishing rows, where $P_0$ selects the
+same 541 graph coordinates throughout. Consequently $Rz=bP_0z/d$.
+The coefficient columns indexed by $(245,539)$ and $(256,540)$
+coincide within each pair, using indices starting at zero. Summing
+the two coordinates in each pair produces $w$ in \eqref{eq:common}.
+For \eqref{eq:example} the dictionary already contains $E$ up to
+relabelling and reversal. Its difference $D_E$ is the first coordinate
+$w_0$. Thus the readout for this entry is simply $14qw_0$.
+Appendix~\ref{app:query} follows this entry through the stored data.
+Appendix~\ref{app:worked} gives an entry for which a determinant
+eliminates a graph coordinate. Only an upper bound on the number
+of parameters is needed.
+
+The row tests use exact integer arithmetic. A signed row $(b_j)$
+is encoded by
+$\sum_j b_j (2^{62})^j$. The checker propagates a bound on the sum
+of absolute coefficients. If the encoded difference vanishes and
+this bound is below $2^{62}$, reduction modulo $2^{62}$ forces
+$b_0=0$. Division and induction give every other coefficient.
+The signed arithmetic and the row derivations are implemented in
+\modu{ReplayLinearDigits} and \modu{ReplayLinearDerive}.
+\end{proof}
+
+\section{Positivity on the reference kernels}\label{sec:sep}
+
+Consider first the following exact model. Suppose that a column of
+measurements $p=Ax$ has nonnegative entries and that
+\[
+                  A^\T\one=0,\qquad BA=I .
+\]
+Then $\one^\T p=0$ forces every entry of $p$ to vanish, and $x=Bp=0$.
+The two identities have different roles. The first rules out a
+positive sum, while the second prevents a nonzero parameter from
+escaping all the measurements.
+
+We obtain nonnegative measurements by testing $C_h$ on vectors in
+$\ker C_h\refc$. The reference term disappears, so these measurements
+are linear in the common parameters. We use $k$ tests per block as in
+Table~\ref{tab:sizes}, for a total of 637. We first
+correct approximate kernel vectors
+to exact ones. We then bound the negative part of the approximate
+measurements and allow small errors in both identities above.
+Lemma~\ref{lem:zero} gives the resulting strict inequality.
+For an application of exact semidefinite bounds to optimality of
+spherical codes, see Cohn, de Laat and Leijenhorst \cite{cohn}.
+
+\subsection{Exact directions from approximate ones}
+
+Write $\norm{\cdot}_F$ for the Frobenius norm. In each block form
+$W_h$ by stacking the transposes of the real and imaginary parts of
+the seventy reference columns evaluated with the original $Z\refc$.
+Returning from the first-mark convention to the original phases just
+rotates the pair of real and imaginary rows for each representative.
+Thus
+\[
+           \ker C_h\refc=\ker W_h \quad\text{over }\R .
+\]
+Indeed the quadratic form is the sum of squared absolute values in
+\eqref{eq:grams}, and the reference triples cover all the columns in
+the first-mark coordinates. Fix a positive diagonal matrix $D_h$ of
+powers of two from the certificate. Temporarily omit $h$.
+Choose $r$ rows of $WD$ to form $N$ and let $E$ insert $r$ coordinates
+in distinct pivot positions of $\R^n$. We use an $r\times r$ matrix
+$X$ and an $n\times k$ matrix $Y$.
+
+\begin{certificate}[Reference bounds]\label{cert:pivot}
+For the data of each block, with $r$ as in Table~\ref{tab:sizes},
+\begin{equation}\label{eq:pivot}
+ \rank W\le r,\qquad
+ \norm{XNE-I}_F\le\tfrac12,\qquad
+ \norm{XNY}_F\le 2^{-26},\qquad \norm{Y}_F\le40 .
+\end{equation}
+\end{certificate}
+
+\begin{proof}[Verification]
+For the first eight blocks, take the seventy representative columns
+in the first-mark convention. Each column's conjugate also occurs
+among these columns. Their real and imaginary parts are in the real span
+of the seventy vectors $\Rea v+\ima v$, by adding and subtracting the
+two expressions for $v$ and $\bar v$. This proves the upper bound 70.
+For the last four blocks the certificate exhibits $k$ vectors
+in $\mathbb Z[q]^n$ killed by $W$. Their restrictions to $k$ selected
+coordinates form a diagonal matrix with nonzero diagonal, proving
+independence. These four tests use the first-mark convention and
+the basis $1,q,t,qt$ for the real and imaginary parts after multiplication
+by $4^{11}$. The rotations described above preserve the real kernel.
+See \modu{AnchorRankTables} and \modu{AnchorUpper}.
+For the pivot estimates the stored dyadic matrices $X,Y$ have
+denominators $2^{42},2^{40}$. Rounding the three irrational basis elements as in
+Appendix~\ref{app:pivot} gives a matrix $N_0$ with
+\[
+ \norm{N-N_0}_F\le 2^{-80},\quad \norm X_F\le2^{20},\quad
+ \norm{XN_0E-I}_F\le1/4,\quad \norm{XN_0Y}_F\le 2^{-27}.
+\]
+The two additional errors are at most $2^{-60}$ and $40\cdot2^{-60}$,
+respectively. The deduction from these finite comparisons is proved
+in \modu{AnchorCorrection}.
+\end{proof}
+
+Define
+\[
+                K=Y-E(XNE)^{-1}XNY .
+\]
+The inverse exists and has operator norm at most 2 by
+\eqref{eq:pivot}. In particular $N$ has rank $r$ and the same row
+space as $WD$. Since $XNE$ is invertible, so is $X$. Thus $XNK=0$
+implies $WDK=0$, and we have
+\begin{equation}\label{eq:correct}
+        C\refc DK=0,\qquad \norm{K-Y}_F\le 2^{-25}.
+\end{equation}
+We test positivity on the exact columns of $DK$. They need not
+form a basis of the kernel.
+
+\subsection{The finite comparison}
+
+Use the maps $M_h$ of \eqref{eq:common} with the coefficients of
+Appendix~\ref{app:query}. Let $T$ be the $539\times539$ matrix in the
+certificate, with dyadic entries of denominator $2^{96}$. We will
+deduce its invertibility. Define
+\[
+ H_h(x)=D_h M_h(Tx)D_h,\qquad
+ p_{hi}(x)=\big(K_h^\T H_h(x) K_h\big)_{ii}.
+\]
+For $e_a$ the standard coordinate vectors, form the $637\times539$
+matrix $A'$ with entries
+$A'_{(h,i),a}=(Y_h^\T H_h(e_a)Y_h)_{ii}$.
+
+\begin{certificate}[Diagonal estimates]\label{cert:diag}
+The bounds $m_h$ of Table~\ref{tab:sizes} satisfy
+\begin{equation}\label{eq:coeff}
+                 \sum_a\norm{H_h(e_a)}_F^2\le m_h^2 .
+\end{equation}
+There are dyadic matrices $A$ of the size of $A'$ and $B$ of the
+transposed size such that
+\begin{align}
+  \max_{j,a}|A_{ja}-A'_{ja}|&\le2^{-31},&
+  \norm{A^\T\one}_2&\le 1/900,\label{eq:near}\\
+  \max_j\norm{Be_j}_2&\le165,&
+  \norm{BA-I}_F&\le1/8 .\label{eq:inverse}
+\end{align}
+\end{certificate}
+
+\begin{proof}[Verification]
+The coefficient bound is obtained by summing the squared norms of
+the scaled rational rows, including both halves of each matrix.
+The squared radical factors are integers. The bounds are checked in
+\modu{AnchorAllNorms} and \modu{AnchorScaleSpecific}.
+For $A_0=2^{32}A$ and $B_0=2^{32}B$ the column tests in
+\modu{AnchorDiagDigits} are integer comparisons after squaring.
+Every entry of $B_0 A_0-2^{64}I$ has absolute value at most
+$2^{50}$ by \modu{AnchorDiagLeft} and \modu{AnchorDiagProduct}. Thus the Frobenius norm
+in \eqref{eq:inverse} is at most $539/2^{14}<1/8$.
+
+For the comparison with $A'$, truncate each radical $\sqrt p$,
+$p=1,5$, to $2^{-80}\lfloor 2^{80}\sqrt p\rfloor$.
+The resulting entry, multiplied by $4320\cdot 2^{256}$, is an
+integer $J_{ja}$. The factor 4320 clears the row denominators.
+The exponent $256=40+40+96+80$ accounts for the two factors $Y_h$,
+the parameter change and the radical. For each of the 343,343 entries
+the test is
+\begin{equation}\label{eq:integer}
+ \big|J_{ja}-4320\cdot 2^{224}(A_0)_{ja}\big|
+             \le 4320\cdot 2^{223}.
+\end{equation}
+This allows an error of $2^{-33}$ in the truncated coefficient.
+To restore the radical, note that each entry of $H_h(e_a)$ has
+one radical factor, with relative truncation error at most $2^{-80}$.
+By \eqref{eq:coeff} the Frobenius norm of the resulting error
+matrix is at most $m_h2^{-80}$. Thus the error in a quadratic
+form on a column of $Y_h$ is at most
+$40^2m_h2^{-80}<2^{-33}$. Together the errors are at most $2^{-32}$,
+which suffices for \eqref{eq:near}. The proof in \modu{AnchorDiagTrunc} bounds
+the same error term by term. The integer tests in
+\modu{AnchorMeasureCheck} cover all columns by
+\modu{AnchorMeasureRemaining} and \src{measurements/JoinMeasures}{JoinMeasures}.
+\end{proof}
+
+\begin{lemma}\label{lem:zero}
+If $p_{hi}(x)\ge0$ for every $h,i$, then $x=0$.
+\end{lemma}
+\begin{proof}
+First compare the exact diagonal with $A'x$. For a fixed $h$,
+write $K,Y,H$ for $K_h,Y_h,H_h(x)$. Expand
+\[
+   K^\T H K-Y^\T H Y=(K-Y)^\T H K+Y^\T H(K-Y).
+\]
+Cauchy--Schwarz over the columns bounds the sum of absolute diagonal
+entries by
+\[
+ (\norm K_F+\norm Y_F)\norm{K-Y}_F\norm H_F
+             \le 81\cdot 2^{-25}m_h\norm x_2.
+\]
+Here we used \eqref{eq:correct} and \eqref{eq:coeff}. Put $y=Ax$.
+Since $\sum_h m_h=722$, $\sqrt{539}<24$, and the exact diagonal is
+nonnegative, \eqref{eq:near} implies
+\[
+ \sum_j\max(0,-y_j)
+ \le \big(81\cdot2^{-25}\cdot722+637\cdot24\cdot2^{-31}\big)\norm x_2
+ <\frac{\norm x_2}{550}
+\]
+whenever $x\ne0$. But $\norm y_1=\one^\T y+2\sum_j\max(0,-y_j)$.
+Using \eqref{eq:near} and \eqref{eq:inverse} we obtain
+\[
+ \frac78\norm x_2\ \le\ \norm{By}_2\ \le\ 165\norm y_1
+ \ \le\ 165\left(\frac1{900}+\frac2{550}\right)\norm x_2 .
+\]
+The last coefficient is strictly below $7/8$. Hence $x=0$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:gram}]
+If $Tx=0$, all $p_{hi}(x)$ vanish. Lemma~\ref{lem:zero} gives
+$x=0$, so $T$ is injective and therefore surjective.
+Now take the common parameter $w$ in Certificate~\ref{cert:common}
+and choose $x$ with $Tx=w$. For each block, \eqref{eq:correct} gives
+\[
+ K_h^\T H_h(x)K_h
+ =K_h^\T D_h(C_h-C_h\refc)D_h K_h
+ =K_h^\T D_h C_h D_h K_h\succeq0 .
+\]
+Thus all the diagonal measurements are nonnegative. Applying
+Lemma~\ref{lem:zero} a second time gives $x=0$, whence
+$\Delta_h=0$ for every $h$. This completes the proof of
+Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Formal verification and data availability}\label{sec:lean}
+
+The archived release \cite{archive} defines the reference SIC as
+\src{Sic4/Example}{Sic4.standard}. Theorem~\ref{thm:main} is
+\src{FullClassification}{Sic4.Working.sixteen\_lines}. It takes
+sixteen vectors and a real number $c$. Its hypotheses are unit length,
+common squared overlap off the diagonal, and nonproportionality of
+different vectors. It returns $c=1/5$, a permutation, a single unitary
+matrix and a phase for each label. The proof of
+\src{FullClassification}{Sic4.Anchor.Replay.completed} supplies the
+finite checks used by the classification. Corollary~\ref{cor:wh}
+follows by \src{Sic4/ThirdClassification}{Sic4.SIC.IsStandard.weyl}
+from the action in \modu{ExampleWeyl}.
+
+The exposition occasionally takes a shorter route. For example,
+Lemma~\ref{lem:expand} uses duality, whereas \modu{AnchorGram}
+constructs the expansion with a left inverse. The argument in
+\modu{AnchorTransport} compares the coefficients, \modu{LinkKernel}
+detects the quartet, and \modu{ThirdClassification} identifies the
+configuration.
+
+The \archivefile{lean/REPRODUCTION.md}{archived build record} reports a
+clean Linux build with Lean~4.24.0 and the dependency revisions in the
+Lake manifest. Lake built 487 modules and direct Lean compilation
+checked the remaining 2,343 without generating C. The axiom audit
+in \src{Audit}{Audit.lean} covered 70,849 local declarations. It
+reported only \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. The \archivefile{lean/README.md}{reproduction
+guide} uses direct compilation from the start. No numerical solver is
+needed to check the proof.
+
+\appendix
+\section{Checking the finite certificates}\label{sec:check}
+
+The numerical inputs are the tables in release~1.0.0 \cite{archive}.
+The links below point to that version. A reader can extract the
+integers from the text files and work with ordinary matrices over
+$\Q(q,t,\ii)$. For the graph step one can either check a rational rank
+identity (Appendix~\ref{app:span}) or follow the stored integer
+combinations (Appendix~\ref{app:elim}).
+
+Matrix indices, block numbers and queries start at zero. References
+to graph nodes, dictionary entries and sparse rows in the graph
+table start at one. Read the
+left half of Table~\ref{tab:sizes} downwards, then the right half.
+For a nonnegative integer $z$ write
+\[
+ [z]_{s,b}=\lfloor z/2^s\rfloor\bmod 2^b .
+\]
+Thus field $j$ in a sequence of $b$-bit fields is $[z]_{bj,b}$.
+
+\subsection{Three rank tests and five distinguished rows}\label{app:rank}
+
+Use \eqref{eq:array} and the seventy triples in
+Section~\ref{sec:transfer}. The arrays in \modu{AnchorData} give
+the auxiliary arcs and the signed multiplicity of $b\to c$ after
+fixing the first mark. In a triple of signed multiplicities the
+positions correspond to $a,b,c$. A positive entry gives arcs from
+the mark to the auxiliary vertex. A negative one reverses the arcs,
+even when both endpoints have the same label. Evaluate the empty
+auxiliary part as 1, a
+single auxiliary vertex by a sum over sixteen labels, and a pair
+by a sum over all $16^2$ ordered assignments. In particular, two
+equal auxiliary labels are allowed. A two-vertex record also gives
+the multiplicity from the first auxiliary vertex to the second.
+Check the five rows in
+Section~\ref{sec:end} by matching arc multiplicities.
+
+For each of \texttt{join0}, \texttt{join1} and \texttt{join2}, read
+the two lists of seventy indices in parallel. For $f_1$ exchange
+the last two entries in each signed triple and negate the signed
+multiplicity of $b\to c$. Keep the arcs between auxiliary vertices
+unchanged. Check each pair in \eqref{eq:joins} by matching these
+records, adding one to the source multiplicity of $b\to c$ at step 1.
+Form conjugates by reversing arcs before reducing modulo 181. Evaluate
+the source rows on the seventy triples modulo 181, with
+$(q,t,\ii)=(27,36,19)$, and check rank 70 by elimination.
+Alternatively use \modu{AnchorMinors}. In the notation of
+\modu{AnchorRankPacked}, the $j$th field in an inverse row is its
+$j$th entry, while field $69-j$ of a source column gives entry $j$.
+The fields have width 22. Compare the decoded columns with the
+source evaluations and check $BA=I$ over $\Fp$ before any rescaling,
+as in \modu{AnchorEvaluation} and \modu{AnchorReduce}. One may also
+omit the index lists and take all source rows having a match at
+each step. Column rank 70 in each of these three tests suffices.
+
+\subsection{From one diagram to a parameter}\label{app:query}
+
+Number the lists in \modu{AnchorBlocks} from 0 to 11.
+In \modu{AnchorQueryRows}, let $z$ be word $i$ of the corresponding
+list \texttt{selectors0} through \texttt{selectors11}. Entry $(i,j)$
+uses query $\chi=[z]_{14j,14}$. Concatenate the \texttt{group} lists
+preceding the definition of \texttt{rowNumber}. The hexadecimal word
+$u$ at index $\chi$ encodes the linear form
+\[
+ \frac{\sqrt p}{d}\sum_{\ell=0}^{m-1} c_\ell w_{a_\ell},\qquad
+ p=1+4[u]_{0,1},\quad d=1+[u]_{1,13},\quad m=[u]_{14,8}.
+\]
+With $s=22+49\ell$, the coordinate is $a_\ell=[u]_{s,10}$ and
+$c_\ell=[u]_{s+10,39}-2^{38}$. Require $a_\ell<539$ and add repeated
+coordinates. Write $U_\chi$ for the rational row including $1/d$
+but omitting $\sqrt p$.
+
+For entry $(20,3)$ of block 0, field 3 of word 20 gives query 10. Its word
+$\mathtt{0x400000000e00004001}$ gives $p=5$, $d=m=1$, $a_0=0$ and
+$c_0=14$. On the graph side, dictionary entry 1 represents the
+tripled triangle $E$ of \eqref{eq:example} up to reversal and
+relabelling. The raw row for query 10 in \modu{ReplayLinearRows}
+has just the coefficient 14 at that dictionary entry. The five
+node addresses are $62,10,64,10,12$. Their coefficients there are
+$16,1,0,1,0$, respectively. The stored diagram interchanges the roles
+of $b$ and $c$ in \eqref{eq:example}, so the zero among the three
+pair identifications is now the middle one. The first retained
+coordinate is $D_E$ and neither merger affects it. We recover
+$14qw_0$ without using a minor.
+
+\subsection{One rank test for all twelve blocks}\label{app:span}
+
+For Certificate~\ref{cert:common} one must find a single $w$ that
+works for every entry. The following test uses the diagram lists,
+the selectors and coefficients of Appendix~\ref{app:query}, and
+the graphs defining the selected minors. It dispenses with the
+elimination history.
+
+\paragraph{Constructing the rows.}
+Recover the arcs between the marks from the first-mark records.
+Let $y_b,y_c$ be the total signed multiplicities from $b,c$ to the
+auxiliary vertices, and let $r$ be the signed multiplicity from $b$
+to $c$. The charges at $b,c$ give the signed multiplicities in
+the order $ab,ac,bc$ as
+\[
+             (y_b+r-h_b,\ y_c-r-h_c,\ r).
+\]
+For \eqref{eq:phi} this gives $(3,0,0)$. When gluing, subtract the
+second boundary triple from the first, reverse the second set of
+auxiliary arcs and keep the two sets of auxiliary vertices disjoint.
+
+For each ordered pair in every block, check that this graph agrees
+with the selected query up to permutations within the marked and
+auxiliary sets and possible reversal of all arcs. For length $d'$
+after boundary cancellation, require $p=5^{d'\bmod 2}$. The factor
+$\sqrt p$ is now common to both sides of the comparison and may be
+dropped. Use \eqref{eq:ie} to form the query row $Q_\chi$ on a common
+column $z$ of graph differences, keeping loops created by identification.
+Form the rows of $L$ from the signed sums \eqref{eq:minors} on this
+same column. Thus $Lz=0$ for every input. One may reduce each graph
+by Section~\ref{sec:graphs} or keep intermediate graphs as variables
+and add their reduction equations to $L$. Appendix~\ref{app:roots}
+specifies the original graphs and endpoints.
+
+\paragraph{The test.}
+Stack the $Q_\chi$ in query order to form $Q$, and stack the
+$U_\chi$ of Appendix~\ref{app:query} in the same order to form $U$.
+It suffices to check the following equality of ranks over $\Q$.
+\begin{equation}\label{eq:spanrank}
+  \rank\begin{pmatrix}U&Q\\0&L\end{pmatrix}
+       =\rank U+\rank L .
+\end{equation}
+Indeed, on the image of the block matrix consider the projection
+$(Uw+Qz,Lz)\mapsto Lz$. Its image is $\operatorname{im}L$ and its
+kernel is $(\operatorname{im}U+Q(\ker L))\times\{0\}$. By rank--nullity,
+\eqref{eq:spanrank}
+is equivalent to $Q(\ker L)\subseteq\operatorname{im}U$. Ranks of
+rational matrices are unchanged over $\R$, so for the actual graph
+column one obtains $Qz=Uw$ for a single real $w$. Restoring each
+factor $\sqrt p$ gives \eqref{eq:common}.
+
+This is an alternative verification criterion. The archived proof
+certifies the inclusion by exhibiting the coordinates of $w$ and
+integer row identities, as described in Appendix~\ref{app:elim}.
+
+\subsection{Reference ranks and pivot estimates}\label{app:pivot}
+
+Form $W$ in the original phases of \eqref{eq:array}. Rows 0--69 give
+real parts and rows 70--139 imaginary parts in the same triple order.
+The files linked from \modu{AnchorRawTables} give one word per diagram.
+Read eight
+40-bit fields per representative and subtract $2^{39}$ from each.
+Check the first four against the coefficients of $1,q,t,qt$ in
+the real part scaled by $4^{11}$, and the next four against the
+scaled imaginary part. For the last four ranks use first-mark
+coordinates to check the relations of \modu{AnchorRankTables}.
+The vectors and coordinate indices are in
+\modu{AnchorUpper32}, \modu{AnchorUpper40}, \modu{AnchorUpper41}
+and \modu{AnchorUpper50}. For $(3,2,-5)$ use \texttt{w32} and
+\texttt{p32}. A pair $(a,b)$ denotes $a+bq$.
+
+In \modu{AnchorPivotData}, the 8-bit fields of \texttt{rowCode}
+select the rows of $WD$ forming $N$, and those of \texttt{pivCode}
+give the coordinates for $E$. Field $i$ of \texttt{shiftCode} has
+width 5 and gives $s_i$ with $D_{ii}=2^{s_i}$, $0\le s_i\le16$.
+Check that the row indices and pivot positions are in range and
+distinct within each list.
+For Table~\ref{tab:decode}, subtract the bias, then divide by the
+denominator. Use successive fields along the indicated row or column.
+
+\begin{table}[htbp]
+\centering
+\caption{Decoding the dyadic matrices of Section~\ref{sec:sep}.}
+\label{tab:decode}
+\small
+\begin{tabular}{@{}llcrrr@{}}
+\toprule
+Source & Field & Matrix & Bits & Bias & Denominator\\
+\midrule
+\modu{AnchorPivotData} & \texttt{xCode} (row) & $X$ & 49 & $2^{48}$ & $2^{42}$\\
+\modu{AnchorPivotData} & \texttt{yCode} (row) & $Y$ & 41 & $2^{40}$ & $2^{40}$\\
+\modu{AnchorParameters} & \texttt{changeRows} (row) & $T$ & 99 & $2^{98}$ & $2^{96}$\\
+\modu{AnchorDiagDigitsDataA} & \texttt{aRow} (row) & $A$ & 96 & $2^{40}$ & $2^{32}$\\
+\modu{AnchorDiagDigitsDataB} & \texttt{bCol} (column) & $B$ & 96 & $2^{40}$ & $2^{32}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Let $Q_*,U_*,V_*$ be the integers \texttt{q160}, \texttt{t160} and
+\texttt{qt160} of \modu{AnchorCorrectionTrunc}. Dividing them by
+$2^{160}$ approximates $q,t,qt$ respectively, each to within $2^{-160}$.
+The bounds can be checked by squaring positive endpoints, using
+$q^2=5$ and $t^2=2+q$. If $4^{11}W_{\ell i}=a+bq+ct+dqt$
+and $\ell$ is the row chosen at $u$, set
+\[
+       (N_0)_{ui}=D_{ii}\frac{2^{160}a+bQ_*+cU_*+dV_*}{2^{182}} .
+\]
+Even the bound $2^{63}$ on $|b|,|c|,|d|$ gives entry error at most
+$3\cdot2^{16+63-160-22}<2^{-90}$. There are fewer than $2^{20}$
+entries, giving the required Frobenius error $2^{-80}$.
+Verify the remaining norm bounds of Certificate~\ref{cert:pivot}
+by summing squares after clearing denominators.
+
+\subsection{Diagonal measurements}\label{app:diag}
+
+The index of column $i$ of $Y_h$ is $i$ plus the block offset in
+\modu{AnchorDiagIndex},
+\[
+       0,\ 172,\ 324,\ 430,\ 516,\ 567,\ 581,\ 610,\ 619,\ 620,\ 630,\ 633 .
+\]
+For each coordinate $a$ apply the forms of Appendix~\ref{app:query}
+to column $a$ of $T$, and scale entry $(i,j)$ by $D_{ii}D_{jj}$.
+This produces $H_h(e_a)$. For example, the entry in
+\eqref{eq:example} becomes $14q D_{20,20}D_{3,3}T_{0a}$.
+In \eqref{eq:coeff} sum the squares over all ordered pairs of
+indices, counting each diagonal entry once. Check that the row
+denominators divide 4320. For each column of $Y_h$ form the
+quadratic expression with the truncated radicals. Multiply it by
+$4320\cdot2^{256}$ and compare the resulting integer with the
+scaled entry of $A_0=2^{32}A$ as in \eqref{eq:integer}.
+Finally test the column sums of
+$A$, the column norms of $B$ and the residual $BA-I$ as in
+Certificate~\ref{cert:diag}. These tests suffice for
+Lemma~\ref{lem:zero}.
+
+The \archivefile{checks/anchors/diagonal.py}{diagonal checker} tests
+all 343,343 inequalities \eqref{eq:integer}. A
+\archivefile{checks/README.md}{separate verifier} uses the full
+compressed matrices for a different separation test. The
+\archivefile{proofs/diagonal-certificate.md}{certificate notes}
+specify the comparisons used in Lean.
+
+\section{Reading the graph certificate}\label{sec:records}
+
+Appendix~\ref{app:roots} supplies the graphs for the rank test
+\eqref{eq:spanrank}. For the archived derivation follow each graph to
+its row (Appendix~\ref{app:nodes}), then check the integer identities
+(Appendix~\ref{app:elim}). Appendix~\ref{app:worked} works out one query.
+
+\subsection{The query and determinant graphs}\label{app:roots}
+
+The data files are text. Read the hexadecimal literals of each named
+list in file order, concatenating consecutive groups in increasing
+order of their numerical suffixes. When each literal holds $s$ records
+of width $b$, record $j$ is the field
+$[z]_{b(j\bmod s),b}$ of literal $\lfloor j/s\rfloor$. Leading zeros
+in a literal are implicit. Table~\ref{tab:streams} lists the packed
+arrays. An arc occupies six bits, source first, three bits per endpoint.
+For $n$ vertices reduce the two endpoint labels modulo $n$.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Graph tables in release 1.0.0. The dictionary and row arrays
+reserve record 0. The node with address $i$ occupies record $i-1$.}
+\label{tab:streams}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Source & Bits $b$ & Count $s$ & Record $j$\\
+\midrule
+\modu{ReplayPositions}  &14&128&Minor number plus one, or zero\\
+\modu{ReplayMinorShape} &168&96&Base graph\\
+\modu{ReplayTipIndex}   &5&256&Endpoint type, before \texttt{descriptor}\\
+\modu{ReplayMinorLinks} &40&480&Pointer for a determinant term\\
+\modu{ReplayQueryLinks} &40&480&Pointer for a query term\\
+\modu{ReplayRecordsN0}--\src{Sic4/ReplayRecordsN16}{N16}&272&64&Graph node\\
+\modu{ReplayRecordsDict}&152&128&Dictionary graph\\
+\modu{ReplayRecordsRows}&248&64&Unsigned graph row\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Queries.}
+In \modu{ReplayQueryWords} take one literal $v$ per query $\chi$,
+starting at 0. Its first fields give the number of auxiliary vertices
+$n=\min(4,[v]_{0,3})$, the total length $d=\min(24,[v]_{3,5})$ and
+the second circuit length $b=\min(d,[v]_{8,5})$. Starting at bit 13,
+read $d$ three-bit vertex labels. The marks are $0,1,2$ and the
+auxiliaries are $3,\ldots,2+n$. Split the list after $d-b$ labels.
+Close each nonempty part into a directed circuit. A one-letter part
+gives a loop. The labels determine the graph, so the cached key is
+unnecessary.
+
+For the five terms of \eqref{eq:ie}, replace the three marks by
+\[
+          (0,1,2),\quad (0,0,1),\quad (0,1,0),\quad
+          (0,1,1),\quad (0,0,0)
+\]
+respectively. Number the auxiliary vertices consecutively after the
+remaining marks. Check the graphs against pointers $5\chi+j$ in
+\modu{ReplayQueryLinks}, $0\le j<5$. Combine their rows with weights
+$(1,-1,-1,-1,2)$ to obtain $Q_\chi$. The child rows already include
+the factors for deleting loops.
+
+\paragraph{Permutations.}
+For both pointers and determinants the permutation $\pi_{n,t}$ is
+defined recursively. Start with the unique permutation on zero
+letters. For $n>0$ write $t=a(n-1)!+b$ with $0\le b<(n-1)!$.
+Extend $\pi_{n-1,b}$ to fix 0 by shifting its labels up by one, then
+apply the transposition $(0\,a)$ to the output, doing nothing if $a=0$.
+Thus every nonzero digit $a$ changes the sign. This is the order in
+\modu{AnchorErrorsOrder}.
+
+\paragraph{Determinants.}
+For each of the 8,194 initial slots $j$, read \texttt{position}$(j)$
+in \modu{ReplayPositions}. A zero requires an empty row. Otherwise set
+$k=\texttt{position}(j)-1$. Of the 6,645 minors, minor $k$ has base
+word $v$ in \modu{ReplayMinorShape}. Read $[v]_{16,5}$ arcs from bit 51.
+The five row and column endpoints come from the eighteen types in
+\modu{ReplayTipIndex}. Reduce record $k$ of the type list modulo 18 to
+obtain $t$, and take field $t$ of width 32 in the single literal
+\texttt{descriptor}. For this field $f$ put
+\[
+ n=5+([f]_{0,2}\bmod 3),\quad
+ i_s=[f]_{2+3s,3}\bmod n,\quad
+ j_s=[f]_{17+3s,3}\bmod n\qquad (0\le s<5).
+\]
+Use these $n$ vertices also for the base. For $0\le l<120$, add
+$i_s\to j_{\pi_{5,l}(s)}$ for every $s$, leaving the base unchanged.
+Check balance and compare with pointer $120k+l$ in
+\modu{ReplayMinorLinks}. Summing the rows with their permutation
+signs gives $L_j$ by \eqref{eq:minors}. See \modu{ReplayPatterns}.
+
+\subsection{Graph nodes and their rows}\label{app:nodes}
+
+Use one column $z$ with $z_g=D_{E_g}$ for dictionary graph $g$,
+$1\le g\le12395$. In its word $v$ the vertex count is
+$1+([v]_{0,3}\bmod7)$ and $[v]_{3,5}$ arcs start at bit 8.
+A graph row with word $r$ in \modu{ReplayRecordsRows} has
+$[r]_{0,8}$ terms. At $s=8+40j$ term $j$ contributes
+$[r]_{s+14,26}\,z_{[r]_{s,14}}$. Add repeated terms.
+
+Read the 1,090,840 nodes of \modu{ReplayRecords} by increasing address.
+The files numbered 0 through 15 contain 65,536 nodes each and file
+16 contains the rest. The fields of a node word $v$ are as follows.
+\[
+\begin{array}{c|rrrrrrr}
+ &\text{arcs}&d&f&\text{opcode}&\text{arguments}&\text{row}&
+          \text{left, right}\\ \hline
+ \text{start bit}&0&144&149&152&160&176&192,\ 232\\
+ \text{width}&6d&5&3&8&5\cdot3&16&40,\ 40
+\end{array}
+\]
+Here $d\le24$ is the number of arcs. Read the indicated arguments
+as successive three-bit fields modulo 7. Graphs use slots $0,\ldots,6$
+with $f$ unused slots. Compare arc multisets and $f$, even when a
+vertex has no incident arc. Equivalently, on all seven slots the graph
+difference is $16^f$ times the value of the row. This distinguishes
+an isolated vertex, which contributes 16, from padding.
+
+\paragraph{Pointers.}
+A pointer $p$ has address $[p]_{0,21}$, permutation number
+$[p]_{21,13}\bmod 7!$ and reversal bit $[p]_{34,1}$. Pad a requested
+graph on $n$ vertices with $7-n$ unused slots. Apply the specified
+permutation on seven slots to the requested labels and reverse all arcs
+if indicated. The result must equal the stored graph. In particular,
+to go from the stored graph back to the requested labels use the
+\emph{inverse} permutation. Internal node references must be positive
+and strictly earlier. For opcode 5 the left pointer refers directly
+to the dictionary. See \modu{ReplayGraph}.
+
+\paragraph{Local checks.}
+Check that the graph is balanced. Write $R,S$ for the rows at the left
+and right pointers when used, and put $c_d=5$ for even $d$ and $1$
+for odd $d$. Check each indicated arc before removing it. In a
+contraction the listed incidences at $v$ must be exhaustive.
+Compare the stored row with the following expression, coordinate by
+coordinate, using the child graphs specified here.
+\begin{description}[leftmargin=2.7em,labelwidth=2em,labelsep=.7em,
+  style=multiline,font=\normalfont\bfseries,itemsep=2pt]
+\item[0] Require $d<9$. The row is zero.
+\item[1] At argument $a$ delete one loop. The row is $c_dR$.
+\item[2] For $(v,a,b)$ replace $a\to v\to b$ by $a\to b$ and
+vacate $v$. The row is $4c_dR$.
+\item[3] For $(v,a,b,c,e)$ replace $a\to v\to b$ and $c\to v\to e$
+by $a\to b,c\to e$ on the left and $a\to e,c\to b$ on the right.
+Vacate $v$ in each case. The row is $4(R+S)$.
+\item[4] For distinct $(v,i)$ remove one pair $v\to i,i\to v$.
+Keep the remaining graph on the left. On the right also replace $v$
+by $i$ in every remaining arc and vacate $v$. The row is $R+4S$.
+\item[5] For argument $e$ and dictionary address $g$, check that the
+permuted, possibly reversed graph is $E_g$ with $e$ additional
+isolated vertices. The row represents $16^e z_g$.
+\end{description}
+Vacating a slot increases $f$ by one. New loops remain in the child
+graph. In cases 2 and 3 all listed neighbours must differ from $v$.
+The factors follow from the normalization of $D_E$ in
+Section~\ref{sec:graphs}.
+
+\subsection{Integer elimination and the common coordinates}\label{app:elim}
+
+Use \modu{ReplayLinearRows} to pass from local positions to dictionary
+numbers. Concatenate the \texttt{lookupL} lists of hexadecimal words.
+For word $v$ at index $\lfloor i/32\rfloor$, put
+\[
+  g(i)=[v]_{14(i\bmod32),14},\qquad \xi_i=z_{g(i)}.
+\]
+Thus $g$ is \texttt{graphID} and $P_0z=(\xi_0,\ldots,\xi_{540})^\T$.
+The \texttt{initialL} and \texttt{queryL} lists give, respectively,
+\texttt{startCode}$(j)$ for $0\le j<8194$ and \texttt{rawCode}$(\chi)$
+for $0\le\chi<11792$. For $8194\le j<17937$ take
+\texttt{goalCode}$(j-8194)$ in \modu{ReplayLinearGoals}. Each of these
+three arrays uses one hexadecimal literal per row.
+
+These rows act on $\xi$. A word $v$ contains $[v]_{0,11}$ terms
+starting at bit 11. Each term gives a 13-bit gap followed by a
+43-bit coefficient biased by $2^{42}$. Starting at position zero,
+add each gap before recording the coefficient. Convert positions $i$
+to $g(i)$ to compare the initial and raw rows with the signed sums
+$L_j$ and $Q_\chi$ of Appendix~\ref{app:roots}. For the elimination
+itself keep local positions. Denote the local rows by $\ell_j$ (initial
+and derived) and $r_\chi$ (raw).
+
+A combination word $v$ gives $m=\max(1,[v]_{0,24})$ and $[v]_{24,11}$
+terms starting at bit 35. Each term gives a 15-bit row number $i$
+and a 43-bit coefficient biased by $2^{42}$. Sum coefficients at index
+$i$ to obtain $a_i$. Only indices below the indicated bound contribute.
+\begin{itemize}[itemsep=2pt]
+\item For $8194\le j<17937$, read \texttt{useCode}$(j-8194)$ in
+\modu{ReplayLinearUses}. Check $m\ell_j+\sum_{i<j}a_i\ell_i=0$.
+\item For query $\chi$, let $b_\chi=dU_\chi$ with $d$ from
+Appendix~\ref{app:query}. Extend it to a row $\widetilde b_\chi$ by
+copying coefficients 245 and 256 to positions 539 and 540, respectively,
+and setting all subsequent entries to zero. Use \texttt{finalCode}$(\chi)$
+in \modu{ReplayLinearFinal} to check
+\begin{equation}\label{eq:finalrow}
+   m\big(d r_\chi-\widetilde b_\chi\big)
+           +\sum_{i<17937}a_i\ell_i=0 .
+\end{equation}
+\end{itemize}
+These are integer equalities in every coordinate. As $\ell_j\xi=0$
+for all $j$, the last identity gives $Q_\chi z=U_\chi w$, where
+\[
+ w_i=\xi_i+\mathbf1_{\{i=245\}}\xi_{539}
+             +\mathbf1_{\{i=256\}}\xi_{540}\qquad(0\le i<539).
+\]
+The two mergers in \modu{ReplayLinearTarget} thus apply to every
+query in every block. The \archivefile{proofs/graph-replay.md}{graph
+reduction notes} trace the same argument through \modu{ReplaySpan}.
+
+\subsection{Eliminating a graph with one determinant}\label{app:worked}
+
+Consider entry $(78,2)$ of block 1, of charge $(1,0,-1)$.
+Row 78 has two auxiliary vertices $3,4$ with signed triples
+$(2,-2,1)$ and $(-1,2,-2)$, one arc $3\to4$ and $r=0$.
+Row 2 has no auxiliary vertex and $r=-1$. With marks $0,1,2$, the
+targets of the glued graph, in source order, are
+\[
+          (133,\ 244,\ 003,\ 114,\ 022).
+\]
+Each digit is one target. The selector gives $\chi=2686$.
+Its graph word traces the same 15 arcs in one circuit,
+\[
+        0,3,4,2,3,1,4,2,0,3,1,4,0,1,2,0 .
+\]
+
+\paragraph{The five terms.}
+The five pointers have addresses $9467,3328,1049,3328,170$ in order.
+For instance, the third pointer $\mathtt{0xc6c00419}$ gives address
+1049, permutation number 1590 and no reversal.
+Before the signs of \eqref{eq:ie}, their rows give
+\[
+             z_{16},\quad 0,\quad 40z_1,\quad 0,\quad 0 .
+\]
+For example, node 9467 uses opcode 5 with no extra isolated vertices.
+The permutation numbered 246, namely $(1\,3\,4)$ on the seven slots,
+takes the target lists above to dictionary graph 16.
+
+The factor 40 can be read directly from the graph. Identify $0=2$,
+keeping the name 0. Deleting the two loops gives a factor 5. Remove
+the opposite pair on $0,1$. The remaining arcs, with exponents for
+multiplicities, are
+\[
+      (0\to3)^3,\quad(1\to4)^2,\quad(3\to1)^2,\quad
+      3\to4,\quad(4\to0)^3 .
+\]
+Contracting vertex 1 gives the tripled triangle in both pairings,
+hence $8z_1$. The other branch, identifying 1 with 0, contributes
+zero. Removing two opposite pairs on $0,3$ there leaves seven arcs,
+and the identification term has at most two vertices. This also
+proves vanishing when all three marks coincide.
+For either of the other pair identifications, deleting one loop
+leaves fourteen arcs. Remove two opposite pairs on one edge, deleting
+the second as two loops if the first step identifies the endpoints.
+A pair on a different edge survives in every branch. Removing it
+leaves eight arcs, so the short-graph rule applies.
+Thus $Q_{2686}z=z_{16}-40z_1$.
+
+\paragraph{The first minor.}
+Here $\texttt{position}(0)=1$. On $\mathbb Z/5\mathbb Z$ the base
+of minor 0 consists of the ten arcs $i\to i-1,i\to i-2$. Both
+endpoint lists are $(0,1,2,3,4)$. Add the five arcs
+$i\to\pi_{5,l}(i)$ and reduce by the rules of Section~\ref{sec:graphs}.
+Table~\ref{tab:firstminor} lists the nonzero rows before applying
+the signs. For instance, $l=93,119$ give the shifts by $-2,-1$,
+respectively. Both permutations are even. The latter leads back to node 9467.
+
+Checking the signed values takes only 28 graphs. Conjugation by
+the shift $i\mapsto i+1$ relabels the graph and preserves the sign.
+The permutations commuting with this shift are the five translations,
+since the image of 0 determines every other image. The other 115
+permutations form 23 orbits of size five.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Minor 0. Each listed permutation contributes the indicated
+row with the displayed sign. All omitted permutations give zero.}
+\label{tab:firstminor}
+\begin{tabular}{@{}rrcrl@{}}
+\toprule
+Node & Row number & Sign & Row value & Permutation numbers $l$\\
+\midrule
+29138 & 11   & $+$ & $16z_1$ & $39,45,69,81,83$\\
+29165 & 11   & $-$ & $16z_1$ & $67,88,92,94,112$\\
+29145 & 319  & $+$ & $32z_1$ & $47,87,95,107,117$\\
+29113 & 150  & $+$ & $80z_1$ & $19,22,74,84,100$\\
+29117 & 150  & $-$ & $80z_1$ & $21,46,75,80,91$\\
+29118 & 150  & $-$ & $80z_1$ & $23,86,101,115,118$\\
+2983  & 442  & $+$ & $z_{15}$ & $93$\\
+9467  & 1896 & $+$ & $z_{16}$ & $119$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two groups with coefficient 16 cancel. The coefficient of $z_1$
+is $5\cdot32-5\cdot80=-240$, giving
+\[
+            L_0z=-240z_1+z_{15}+z_{16}=0 .
+\]
+In local positions $(0,10,542)$, whose dictionary numbers are
+$(1,15,16)$, the raw row is $(-40,0,1)$ and the initial row is
+$(-240,1,1)$. Subtraction eliminates position 542. In
+\eqref{eq:finalrow} this is $m=d=1$, $a_0=-1$, with all other
+$a_i=0$. Neither retained position is merged. Restoring the factor
+$q$ gives
+\[
+        (\Delta_{(1,0,-1)})_{78,2}
+           =q(z_{16}-40z_1)=q(200w_0-w_{10}).
+\]
+The word $\mathtt{0x7ffffffffe0540000000c800008001}$ in
+\modu{AnchorQueryRows} gives precisely these two coefficients.
+
+\clearpage
+\pdfbookmark[1]{Acknowledgments}{acknowledgments}
+\section*{Acknowledgments}
+I used OpenAI Codex to explore proof strategies, develop the graph
+reduction and separation arguments, generate certificates, write and
+debug the Lean proofs and verification programs, and draft and revise
+the English exposition of this paper. I take responsibility for the
+mathematical claims, proofs and accompanying materials.
+
+\pdfbookmark[1]{References}{references}
+\begin{thebibliography}{10}
+\setlength{\itemsep}{3pt}
+
+\bibitem{appleby}
+D.~M. Appleby, I. Bengtsson, S. Brierley, M. Grassl, D. Gross
+and J.-{\AA}. Larsson,
+\doi{10.26421/QIC12.5-6-3}{The monomial representations of the Clifford group},
+\emph{Quantum Inf. Comput.} \textbf{12} (2012), 404--431.
+
+\bibitem{aff}
+D.~M. Appleby, S.~T. Flammia and C.~A. Fuchs,
+\doi{10.1063/1.3555805}{The Lie algebraic significance of symmetric informationally complete measurements},
+\emph{J. Math. Phys.} \textbf{52} (2011), 022202.
+
+\bibitem{belovs}
+A. Belovs,
+\href{https://uwspace.uwaterloo.ca/items/f3c8ab1e-cafd-4006-8689-ff6b2e798597}{Welch bounds and quantum state tomography},
+Master's thesis, University of Waterloo, 2008.
+
+\bibitem{bengtsson}
+I. Bengtsson,
+\doi{10.1088/1742-6596/254/1/012007}{From SICs and MUBs to Eddington},
+\emph{J. Phys. Conf. Ser.} \textbf{254} (2010), 012007.
+
+\bibitem{benoist}
+Y. Benoist,
+\href{https://www.imo.universite-paris-saclay.fr/~yves.benoist/prepubli/Equiangle.pdf}{\emph{The Equiangular Dream}},
+lecture notes, Universit\'e Paris-Saclay, September 2025 version,
+\S8.4, Conjecture~8.14, p.~115.
+
+\bibitem{bruzda}
+W. Bruzda, D. Goyeneche and K. \.Zyczkowski,
+\doi{10.1103/PhysRevA.96.022105}{Quantum measurements with prescribed symmetry},
+\emph{Phys. Rev. A} \textbf{96} (2017), 022105.
+
+\bibitem{chien}
+T.-Y. Chien and S. Waldron,
+\doi{10.1137/15M1042140}{A characterization of projective unitary equivalence of finite frames and applications},
+\emph{SIAM J. Discrete Math.} \textbf{30} (2016), 976--994.
+
+\bibitem{cobucci}
+G. Cobucci, R. Brinster, S. Khandelwal, H. Kampermann, D. Bru{\ss},
+N. Wyderka and A. Tavakoli,
+\doi{10.1103/slt1-gfv6}{Maximally nonprojective measurements are not always symmetric informationally complete},
+\emph{Phys. Rev. Lett.} \textbf{136} (2026), 060201.
+
+\bibitem{cohn}
+H. Cohn, D. de Laat and N. Leijenhorst,
+Optimality of spherical codes via exact semidefinite programming bounds,
+\href{https://arxiv.org/abs/2403.16874}{arXiv:2403.16874}.
+
+\bibitem{fls}
+M. Freedman, L. Lov\'asz and A. Schrijver,
+\doi{10.1090/S0894-0347-06-00529-7}{Reflection positivity, rank connectivity, and homomorphism of graphs},
+\emph{J. Amer. Math. Soc.} \textbf{20} (2007), 37--51.
+
+\bibitem{iverson}
+J.~W. Iverson and D.~G. Mixon,
+Asymmetric SICs over finite fields,
+\href{https://arxiv.org/abs/2506.20778}{arXiv:2506.20778}.
+
+\bibitem{archive}
+X. Li,
+\emph{Uniqueness of the complex SIC in dimension four},
+Lean proofs and certificate data, version 1.0.0, Zenodo, 2026.
+\doi{10.5281/zenodo.25517547}{doi:10.5281/zenodo.25517547}.
+
+\bibitem{renes}
+J.~M. Renes, R. Blume-Kohout, A.~J. Scott and C.~M. Caves,
+\doi{10.1063/1.1737053}{Symmetric informationally complete quantum measurements},
+\emph{J. Math. Phys.} \textbf{45} (2004), 2171--2180.
+
+\bibitem{samuel}
+S.~B. Samuel and Z. Gedik,
+\doi{10.1088/1751-8121/ad5ca9}{Group theoretical classification of SIC-POVMs},
+\emph{J. Phys. A} \textbf{57} (2024), 295304.
+
+\bibitem{szollosi}
+F. Sz\"oll\H osi,
+All complex equiangular tight frames in dimension 3,
+\href{https://arxiv.org/abs/1402.6429}{arXiv:1402.6429}.
+
+\bibitem{zhu}
+H. Zhu, Y.~S. Teo and B.-G. Englert,
+\doi{10.1103/PhysRevA.82.042308}{Two-qubit symmetric informationally complete positive-operator-valued measures},
+\emph{Phys. Rev. A} \textbf{82} (2010), 042308.
+\end{thebibliography}
+\end{document}

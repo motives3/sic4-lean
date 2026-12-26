@@ -26,7 +26,7 @@
 \begin{document}
 \kicker{01 \quad UNIQUENESS}
 {\LARGE\bfseries\sffamily\color{blueink}Uniqueness of the complex SIC in dimension four\par}
-{\large\sffamily Xuan Li\par}\vspace{5pt}
+{\large\sffamily Xuan Li\hfill\small\color{jade}\href{https://github.com/motives3/sic4-lean/blob/main/paper/sic4.pdf}{Read the paper}\quad/\quad\href{https://doi.org/10.5281/zenodo.25517547}{Proof archive}\par}\vspace{5pt}
 Sixteen distinct equiangular lines in $\mathbb C^4$ form a symmetric informationally
 complete configuration (SIC). Their common squared overlap is $1/5$.
 Every such configuration is unitarily equivalent to the same set of lines.
@@ -65,12 +65,13 @@ Each input column in the three relevant tables now lies in the span of 70
 reference columns. Multiplication by $Z_{ab}, Z_{bc}, Z_{ca}$ in succession
 returns the charge to zero. Full column rank on the common rows restricts
 the expansion to reference triples with the same triangle product.
-This transfers an identity for edge weights to the input. Some edge has
-nonzero weight, which forces four lines whose six overlaps can all be made
-positive. This quartet determines the configuration.
+The edge weights have positive sum. Starting from an edge of nonzero weight,
+the triangle relations yield four lines whose six overlaps can all be made
+positive. This quartet has two completions. A unitary that swaps two of
+its lines and fixes the other two exchanges the completions.
 
 \sectionline{The Lean theorem}
-\href{https://github.com/motives3/sic4-lean/blob/main/lean/FullClassification.lean\#L32}{\where{Sic4.Working.sixteen\_lines}}
+\href{https://github.com/motives3/sic4-lean/blob/v1.0.0/lean/FullClassification.lean\#L32}{\where{Sic4.Working.sixteen\_lines}}
 gives the angle, a unitary, a permutation and the phases. The Lean proof
 includes the graph reduction, rational elimination and measurement bounds.
 \newpage
@@ -115,8 +116,9 @@ polynomial is
  x^5-\sqrt5\,x^4+2x^3-2x^2+\sqrt5\,x-1.
 \]
 The root $1$ selects a triplet that joins the fixed line. Both arguments yield
-a quartet with positive off-diagonal overlaps after rephasing. The remaining
-twelve lines can then be matched by comparing permutations of four phases.
+a quartet with positive off-diagonal overlaps after rephasing. The twelve
+remaining lines correspond to one parity class of permutations of four
+phases. Exchanging two anchors interchanges the parity classes.
 
 \sectionline{From the angles to symmetry}
 Let $g=(\sqrt5-1)/2$ and $t_{abc}=\Re(Z_{ab}Z_{bc}Z_{ca})$. The weights
