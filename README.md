@@ -51,7 +51,7 @@ The [results index](CONTENTS.md) also covers [recognition by symmetry](proofs/re
 
 ## Citation and licenses
 
-**Paper.** Xuan Li, [*Uniqueness of the complex SIC in dimension four*](paper/sic4.pdf), preprint (2026).
+**Paper.** Xuan Li, [*Uniqueness of the complex SIC in dimension four*](paper/sic4.pdf), Zenodo preprint (2026). [DOI 10.5281/zenodo.25644914](https://doi.org/10.5281/zenodo.25644914).
 
 **Lean proofs and certificate data.** Xuan Li, [version 1.0.0](https://github.com/motives3/sic4-lean/releases/tag/v1.0.0), Zenodo (2026). [DOI 10.5281/zenodo.25517547](https://doi.org/10.5281/zenodo.25517547).
 

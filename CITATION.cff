@@ -32,5 +32,6 @@ preferred-citation:
       family-names: Li
   year: 2026
   pages: 21
-  url: "https://github.com/motives3/sic4-lean/blob/main/paper/sic4.pdf"
+  doi: "10.5281/zenodo.25644914"
+  url: "https://doi.org/10.5281/zenodo.25644914"
   license: CC-BY-4.0

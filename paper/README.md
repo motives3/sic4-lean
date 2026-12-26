@@ -1,6 +1,6 @@
 # Uniqueness of the complex SIC in dimension four
 
-Xuan Li · Preprint (2026) · [PDF](sic4.pdf) · [LaTeX](sic4.tex)
+Xuan Li · Preprint (2026) · [PDF](sic4.pdf) · [LaTeX](sic4.tex) · [DOI 10.5281/zenodo.25644914](https://doi.org/10.5281/zenodo.25644914)
 
 Theorem 1.1 classifies sixteen distinct equiangular complex lines in dimension four. Corollary 1.2 derives Weyl–Heisenberg covariance. The [fixed proof archive](https://doi.org/10.5281/zenodo.25517547) contains the Lean sources and certificate data used in the paper.
 
